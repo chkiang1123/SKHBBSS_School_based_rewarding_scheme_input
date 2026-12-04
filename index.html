@@ -163,7 +163,7 @@
             overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
         }
 
-        /* ── NEW: Bulk input box (Office staff / Super admin) ── */
+        /* ── Bulk input box (Office staff / Super admin) ── */
         .bulk-box {
             display: none; margin-top: 18px; padding: 14px; border: 1.5px solid var(--admin-border);
             border-radius: 14px; background: var(--admin-bg);
@@ -202,6 +202,8 @@
             flex: 0 1 auto; background: var(--card-bg); color: var(--text); border: 1.5px solid var(--border);
         }
         .bulk-btn.secondary:hover { border-color: var(--indigo); }
+        .bulk-btn.green { background: var(--green); }
+        .bulk-btn.green:hover { background: var(--green-hover); }
 
         /* ── Reward list (each target has its own stars) ── */
         .sl-toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
@@ -354,6 +356,8 @@
         .board-btn.danger:hover { border-color: var(--red); background: var(--red-light); }
         .board-btn.primary { border-color: var(--indigo); color: var(--indigo); }
         .board-btn.primary:hover { background: var(--admin-bg); border-color: var(--indigo); }
+        .board-btn.kch { border-color: var(--green); color: var(--green-text); background: var(--green-light); }
+        .board-btn.kch:hover { border-color: var(--green-hover); background: var(--green-light); filter: brightness(0.97); }
 
         .board-stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 6px; }
         .stat-chip {
@@ -421,7 +425,7 @@
         }
         .link-btn:hover { color: var(--indigo-hover); }
 
-        /* ── NEW: Record who took what (class carts) ── */
+        /* ── Record who took what (class carts) ── */
         .assign-toggle {
             width: 100%; padding: 9px 10px; border-radius: 10px; border: 1.5px dashed var(--indigo);
             background: var(--card-bg); color: var(--indigo); font-weight: 800; font-size: 12px;
@@ -457,7 +461,7 @@
         .as-btn.on { border-color: var(--gold); background: var(--gold); opacity: 1; }
         .assign-tools .as-btn { opacity: 1; }
 
-        /* ── NEW: Namelist modal ── */
+        /* ── Namelist modal ── */
         .nl-box {
             background: var(--card-bg); width: 96%; max-width: 1000px; max-height: 92vh;
             border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 10px;
@@ -482,8 +486,43 @@
         }
         .nl-table td { padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
         .nl-table tr.unnamed td { color: var(--red-text); font-style: italic; }
+        .nl-table tr.manual td:nth-child(7) { color: var(--green); font-weight: 800; }
         .nl-msg { padding: 30px; text-align: center; color: var(--text-muted); font-weight: 700; line-height: 1.6; }
         .nl-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+
+        /* ── NEW: Manual Coupon Record modal (KCH only) ── */
+        .mr-box { max-width: 760px; overflow-y: auto; }
+        .mr-warn {
+            font-size: 12px; font-weight: 800; color: var(--green-text); background: var(--green-light);
+            border: 1.5px solid var(--green); border-radius: 10px; padding: 8px 12px; line-height: 1.6;
+        }
+        .mr-box label { margin-top: 4px; }
+        .mr-box textarea { height: 80px; font-size: 15px; margin-top: 4px; }
+        .mr-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+        .mr-form select, .mr-form input { margin-top: 4px; padding: 8px 10px; font-size: 14px; }
+        .mr-preview {
+            padding: 10px 12px; border-radius: 10px; background: var(--input-bg);
+            border: 1.5px solid var(--border); font-size: 12px; font-weight: 700; color: var(--text-muted);
+            line-height: 1.7; word-break: break-word;
+        }
+        .mr-preview strong { color: var(--text); }
+        .mr-preview .bad { color: var(--red); }
+        .mr-preview .good { color: var(--green); }
+        .mr-preview .warn { color: var(--gold-text); }
+        .mr-section-title {
+            display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+            font-size: 14px; font-weight: 800; color: var(--text); margin-top: 6px;
+        }
+        .mr-recent { max-height: 240px; overflow-y: auto; border: 1.5px solid var(--border); border-radius: 12px; }
+        .mr-row {
+            display: flex; align-items: center; gap: 8px; padding: 7px 10px;
+            border-bottom: 1px solid var(--border); font-size: 12px; font-weight: 800; color: var(--text);
+        }
+        .mr-row:last-child { border-bottom: none; }
+        .mr-txt { flex: 1; min-width: 0; }
+        .mr-txt small { display: block; font-weight: 600; color: var(--text-muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .mr-row .rcard-remove { width: 28px; height: 28px; font-size: 16px; }
+        .mr-empty { padding: 18px; text-align: center; color: var(--text-muted); font-size: 13px; font-weight: 700; }
     </style>
 </head>
 <body>
@@ -535,7 +574,7 @@
             </select>
         </div>
 
-        <!-- NEW: Bulk input (Office staff & Super admin, ADD mode) -->
+        <!-- Bulk input (Office staff & Super admin, ADD mode) -->
         <div class="bulk-box" id="bulkSection">
             <div class="bulk-title">&#9889; Bulk Input</div>
             <div class="bulk-sub">
@@ -654,6 +693,7 @@
             <div class="board-sub" id="boardSub">Add a class or student on the left &mdash; each one gets its own cart.</div>
         </div>
         <div class="board-actions">
+            <button type="button" class="board-btn kch" id="manualRecBtn" style="display:none;" onclick="openManualRecord()">&#9997;&#65039; Manual Coupon Record</button>
             <button type="button" class="board-btn primary" onclick="openNamelist()">&#128203; Namelist</button>
             <button type="button" class="board-btn" onclick="refreshBalances()">&#8635; Refresh Balances</button>
             <button type="button" class="board-btn" onclick="emptyAllCarts()">&#129529; Empty All Carts</button>
@@ -694,7 +734,7 @@ var REDEEM_ONLY_ADMINS = [
     'Admin 4'
 ];
 
-/* NEW: Office staff — Add Stars only, with Bulk Input, no daily limit warning */
+/* Office staff — Add Stars only, with Bulk Input, no daily limit warning */
 var OFFICE_STAFF = [
     'Office 1',
     'Office 2',
@@ -712,6 +752,7 @@ var SCHOOL_TIMEZONE = 'Asia/Hong_Kong';
 var SUBMIT_CHUNK_SIZE = 50;         /* students per server request (big lists are split) */
 var BIG_LIST_CONFIRM = 40;          /* ask for confirmation when giving stars to this many students or more */
 var LOCAL_LOG_KEY = 'starRewardRedemptionLog_v1';
+var MANUAL_LOG_KEY = 'starRewardManualRecords_v1';   /* NEW: KCH manual records (no stars deducted) */
 
 /* ── Constants ── */
 var SPREADSHEET_ID = '1xD_LThLu70H5eG8jI9GX3FvkHS8AT6ud2upnkufYg6A';
@@ -789,11 +830,11 @@ var cardRefs = {};
 var newlyAdded = {};
 var pendingResolve = null;
 
-/* NEW: class cart -> { "1A05 CHAN ...": "tuckshop" } (who took what) */
+/* class cart -> { "1A05 CHAN ...": "tuckshop" } (who took what) */
 var assignments = {};
 var assignOpen = {};
 
-/* NEW: student code index, e.g. "1A05" -> "1A05 CHAN TSZ WING 陳紫穎" */
+/* student code index, e.g. "1A05" -> "1A05 CHAN TSZ WING 陳紫穎" */
 var STUDENT_BY_CODE = {};
 
 /* today's record of the selected teacher (for daily limit warnings) */
@@ -931,7 +972,7 @@ function getSchoolToday() {
     return { y: parseInt(o.year, 10), m: parseInt(o.month, 10), d: parseInt(o.day, 10) };
 }
 
-/* NEW: "YYYY-MM-DD HH:MM:SS" in school time (for the device backup log) */
+/* "YYYY-MM-DD HH:MM:SS" in school time (for the device backup log) */
 function getSchoolNowString() {
     try {
         var o = {};
@@ -962,7 +1003,7 @@ function isTimestampToday(ts, today) {
     return false;
 }
 
-/* NEW: turn a timestamp into { y, m, d } (used by the namelist date filter) */
+/* turn a timestamp into { y, m, d } (used by the namelist date filter) */
 function parseTsDate(ts) {
     if (!ts) return null;
     var m = ts.match(/Date\((\d{4}),\s*(\d{1,2}),\s*(\d{1,2})/);
@@ -1224,6 +1265,12 @@ function updateAdminUI(teacherName) {
         modeGroup.classList.remove('visible');
         badge.classList.remove('visible');
         setActionMode('ADD');
+    }
+    /* NEW: Manual Coupon Record button is for KCH (super admin) only */
+    document.getElementById('manualRecBtn').style.display = isSuperAdmin(teacherName) ? '' : 'none';
+    if (!isSuperAdmin(teacherName)) {
+        var mr = document.getElementById('mrOverlay');
+        if (mr) mr.remove();
     }
     updateBulkVisibility();
     renderStarList();
@@ -1489,7 +1536,7 @@ function pickNone() {
 }
 
 /* ══════════════════════════════════════════════════════════════
- *  NEW: BULK INPUT (Office staff & Super admin)
+ *  BULK INPUT (Office staff & Super admin)
  * ────────────────────────────────────────────────────────────── */
 var CN_FORM = { '\u4E00': 1, '\u4E8C': 2, '\u4E09': 3, '\u56DB': 4, '\u4E94': 5, '\u516D': 6 };
 
@@ -1733,7 +1780,7 @@ function splitTarget(t) {
     return { code: t.substring(0, i), name: t.substring(i + 1) };
 }
 
-/* ── NEW: who took what (class carts) ── */
+/* ── who took what (class carts) ── */
 function getAssign(t) { if (!assignments[t]) assignments[t] = {}; return assignments[t]; }
 function assignedCount(t, key) {
     var a = assignments[t];
@@ -1942,7 +1989,7 @@ function buildCard(t) {
         refs.minus[it.key] = minus;
     });
 
-    /* NEW: Record who took what (whole-class carts only) */
+    /* Record who took what (whole-class carts only) */
     if (isClassTarget(t)) {
         var ab = el('button', 'assign-toggle');
         ab.type = 'button';
@@ -2102,7 +2149,319 @@ function showBalanceFetchStatus(show) {
 }
 
 /* ══════════════════════════════════════════════════════════════
- *  NEW: NAMELIST (who took which item)
+ *  NEW: MANUAL COUPON RECORD (KCH only — NO stars deducted)
+ *  Saved on this device only. Nothing is sent to the server,
+ *  so no student's star balance can change.
+ * ────────────────────────────────────────────────────────────── */
+function loadManualRecords() {
+    try {
+        var a = JSON.parse(localStorage.getItem(MANUAL_LOG_KEY) || '[]');
+        return Array.isArray(a) ? a : [];
+    } catch (e) { return []; }
+}
+
+function saveManualRecords(arr) {
+    try {
+        localStorage.setItem(MANUAL_LOG_KEY, JSON.stringify(arr));
+        return true;
+    } catch (e) {
+        showToast('Could not save on this device: ' + escapeHTML(e.message), 'error');
+        return false;
+    }
+}
+
+function newRecId() { return 'M' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function todayISO() { var t = getSchoolToday(); return t.y + '-' + pad2(t.m) + '-' + pad2(t.d); }
+
+/* Manual records -> namelist rows */
+function manualToRows(arr) {
+    var rows = [];
+    (arr || []).forEach(function(r) {
+        var p = splitTarget(r.target || '');
+        if (!p.code) return;
+        rows.push({
+            ts: r.ts || '', date: parseTsDate(r.ts || ''), admin: r.admin || '',
+            cls: p.code.substring(0, 2), code: p.code, name: p.name,
+            item: r.item || 'tuckshop', qty: parseInt(r.qty, 10) || 1,
+            named: true, manual: true,
+            via: 'Manual record (no stars)' + (r.note ? ' \u00b7 ' + r.note : '')
+        });
+    });
+    return rows;
+}
+
+function openManualRecord() {
+    var teacher = currentTeacher();
+    if (!isSuperAdmin(teacher)) {
+        showToast('Only KCH (Super Admin) can use Manual Coupon Record.', 'error');
+        return;
+    }
+    var old = document.getElementById('mrOverlay');
+    if (old) old.remove();
+
+    var itemOpts = ITEMS.map(function(it) {
+        return '<option value="' + it.key + '"' + (it.key === 'tuckshop' ? ' selected' : '') + '>' + it.icon + ' ' + it.name + '</option>';
+    }).join('');
+    var qtyOpts = [1, 2, 3, 4, 5].map(function(n) { return '<option value="' + n + '">' + n + '</option>'; }).join('');
+
+    var overlay = document.createElement('div');
+    overlay.className = 'toast-overlay';
+    overlay.id = 'mrOverlay';
+    overlay.innerHTML =
+        '<div class="nl-box mr-box">' +
+          '<div class="nl-head"><h3>\u270D\uFE0F Manual Coupon Record</h3>' +
+            '<button type="button" class="rcard-remove" id="mrClose" title="Close">\u00d7</button></div>' +
+          '<div class="mr-warn">\u2705 NO stars will be deducted. This only records which students took a coupon / item. ' +
+            'Records are saved on this device and appear in \uD83D\uDCCB Namelist (green \u201cManual record\u201d).</div>' +
+          '<div>' +
+            '<label for="mrStudents">Students <span class="optional">(e.g. 4D05 4D12 \u00b7 2B 3 7 15 \u00b7 3C01-3C10 \u00b7 paste from Excel)</span></label>' +
+            '<textarea id="mrStudents" placeholder="e.g.  1A05, 1A12, 2B 3 7"></textarea>' +
+          '</div>' +
+          '<div class="mr-form">' +
+            '<div><label for="mrItem">Item</label><select id="mrItem">' + itemOpts + '</select></div>' +
+            '<div><label for="mrQty">Qty each</label><select id="mrQty">' + qtyOpts + '</select></div>' +
+            '<div><label for="mrDate">Date taken</label><input type="date" id="mrDate"></div>' +
+            '<div><label for="mrNote">Note <span class="optional">(optional)</span></label><input type="text" id="mrNote" maxlength="100" placeholder="e.g. Christmas event"></div>' +
+          '</div>' +
+          '<div class="mr-preview" id="mrPreview"></div>' +
+          '<div class="bulk-actions">' +
+            '<button type="button" class="bulk-btn green" id="mrSave">\uD83D\uDCBE Save record (no stars deducted)</button>' +
+            '<button type="button" class="bulk-btn secondary" id="mrClear">Clear</button>' +
+          '</div>' +
+          '<div class="mr-section-title"><span id="mrRecentTitle">Saved on this device</span>' +
+            '<span class="nl-actions">' +
+              '<button type="button" class="board-btn" id="mrExport">\u2B07 Export backup</button>' +
+              '<button type="button" class="board-btn" id="mrImport">\u2B06 Import backup</button>' +
+              '<button type="button" class="board-btn primary" id="mrOpenNl">\uD83D\uDCCB Open Namelist</button>' +
+            '</span></div>' +
+          '<input type="file" id="mrFile" accept=".json,application/json" style="display:none;">' +
+          '<div class="mr-recent" id="mrRecent"></div>' +
+        '</div>';
+    document.body.appendChild(overlay);
+
+    var dateInput = document.getElementById('mrDate');
+    dateInput.value = todayISO();
+    dateInput.max = todayISO();
+
+    overlay.addEventListener('click', function(e) { if (e.target === overlay) overlay.remove(); });
+    document.getElementById('mrClose').addEventListener('click', function() { overlay.remove(); });
+    document.getElementById('mrStudents').addEventListener('input', updateManualPreview);
+    document.getElementById('mrItem').addEventListener('change', updateManualPreview);
+    document.getElementById('mrQty').addEventListener('change', updateManualPreview);
+    document.getElementById('mrDate').addEventListener('change', updateManualPreview);
+    document.getElementById('mrSave').addEventListener('click', saveManualRecord);
+    document.getElementById('mrClear').addEventListener('click', function() {
+        document.getElementById('mrStudents').value = '';
+        document.getElementById('mrNote').value = '';
+        updateManualPreview();
+    });
+    document.getElementById('mrExport').addEventListener('click', exportManualRecords);
+    document.getElementById('mrImport').addEventListener('click', function() { document.getElementById('mrFile').click(); });
+    document.getElementById('mrFile').addEventListener('change', importManualRecords);
+    document.getElementById('mrOpenNl').addEventListener('click', function() { overlay.remove(); openNamelist(); });
+
+    updateManualPreview();
+    renderManualRecent();
+    setTimeout(function() { document.getElementById('mrStudents').focus(); }, 50);
+}
+
+function getManualDate() {
+    var v = (document.getElementById('mrDate') || {}).value || '';
+    return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : todayISO();
+}
+
+function findManualDuplicates(students, item, date) {
+    var existing = {};
+    loadManualRecords().forEach(function(r) {
+        existing[r.target + '|' + r.item + '|' + (r.ts || '').substring(0, 10)] = true;
+    });
+    return students.filter(function(s) { return existing[s + '|' + item + '|' + date]; });
+}
+
+function updateManualPreview() {
+    var box = document.getElementById('mrPreview');
+    if (!box) return;
+    var text = document.getElementById('mrStudents').value;
+    if (!text.trim()) {
+        box.innerHTML = 'Type class numbers above to see who will be recorded.';
+        return;
+    }
+    var p = parseBulkText(text);
+    var item = itemByKey(document.getElementById('mrItem').value);
+    var qty = parseInt(document.getElementById('mrQty').value, 10) || 1;
+    var date = getManualDate();
+    var html = [];
+    html.push('\u270D\uFE0F Will record <strong>' + p.students.length + '</strong> student(s) \u00b7 ' +
+        escapeHTML(item.icon + ' ' + item.name) + ' \u00d7' + qty + ' each \u00b7 ' + escapeHTML(date) +
+        ' \u00b7 <span class="good">0 \u2b50 deducted</span>');
+    if (p.students.length) html.push(escapeHTML(shortCodes(p.students, 30)));
+    var dups = findManualDuplicates(p.students, item.key, date);
+    if (dups.length) {
+        html.push('<span class="warn">\u26A0\uFE0F Already recorded today for this item: ' + escapeHTML(shortCodes(dups, 20)) + '</span>');
+    }
+    if (p.notFound.length) html.push('<span class="bad">\u2757 Not found (no such student): ' + escapeHTML(p.notFound.join(', ')) + '</span>');
+    if (p.unknown.length) html.push('<span class="bad">\u2753 Not understood: ' + escapeHTML(p.unknown.join(', ')) + '</span>');
+    box.innerHTML = html.join('<br>');
+}
+
+async function saveManualRecord() {
+    var teacher = currentTeacher();
+    if (!isSuperAdmin(teacher)) {
+        showToast('Only KCH (Super Admin) can use Manual Coupon Record.', 'error');
+        return;
+    }
+    var p = parseBulkText(document.getElementById('mrStudents').value);
+    if (p.students.length === 0) {
+        showToast('Please type at least one student.<br><small>e.g. 4D05, 2B 3 7, 3C01-3C10</small>', 'error');
+        return;
+    }
+
+    var code = document.getElementById('passcode').value;
+    if (!/^\d{6}$/.test(code)) {
+        showToast('Please enter your 6-digit passcode on the left first.', 'error');
+        return;
+    }
+    var btn = document.getElementById('mrSave');
+    var btnText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Checking passcode...';
+    var check = await verifyPasscode(teacher, code);
+    btn.disabled = false;
+    btn.textContent = btnText;
+    if (!check.valid) {
+        showToast('\u274C ' + escapeHTML(check.error || 'Incorrect passcode.') + '<br><small>Nothing was saved.</small>', 'error');
+        return;
+    }
+
+    var item = itemByKey(document.getElementById('mrItem').value);
+    var qty = parseInt(document.getElementById('mrQty').value, 10) || 1;
+    var date = getManualDate();
+    var note = document.getElementById('mrNote').value.replace(/\s+/g, ' ').trim().substring(0, 100);
+    var dups = findManualDuplicates(p.students, item.key, date);
+
+    var msg = '\u270D\uFE0F <strong>Save manual record?</strong><br><br>' +
+        'Students: <strong>' + p.students.length + '</strong><br>' +
+        'Item: <strong>' + escapeHTML(item.name) + ' \u00d7' + qty + '</strong> each<br>' +
+        'Date: <strong>' + escapeHTML(date) + '</strong><br>' +
+        '<strong style="color:var(--green)">No stars will be deducted.</strong>';
+    if (p.notFound.length || p.unknown.length) {
+        msg += '<br><br>\u2757 These will be skipped: ' + escapeHTML(p.notFound.concat(p.unknown).join(', '));
+    }
+    if (dups.length) {
+        msg += '<br><br>\u26A0\uFE0F <strong>' + dups.length + '</strong> student(s) already have this item recorded on this date: ' +
+            escapeHTML(shortCodes(dups, 15)) + '. They will be recorded again.';
+    }
+    var ok = await showConfirmDialog(msg, 'Yes, save', 'Go back');
+    if (!ok) return;
+
+    var time = getSchoolNowString().substring(11);
+    var created = getSchoolNowString();
+    var newRecs = p.students.map(function(s) {
+        return { id: newRecId(), ts: date + ' ' + time, created: created, admin: teacher,
+                 target: s, item: item.key, qty: qty, note: note };
+    });
+    var arr = loadManualRecords().concat(newRecs);
+    if (!saveManualRecords(arr)) return;
+
+    document.getElementById('mrStudents').value = '';
+    updateManualPreview();
+    renderManualRecent();
+    document.getElementById('mrPreview').innerHTML = '<span class="good">\u2705 Saved <strong>' + newRecs.length +
+        '</strong> record(s): ' + escapeHTML(item.name) + ' \u00d7' + qty + ' \u00b7 ' + escapeHTML(date) + '. No stars deducted.</span>';
+}
+
+function renderManualRecent() {
+    var wrap = document.getElementById('mrRecent');
+    if (!wrap) return;
+    var arr = loadManualRecords();
+    document.getElementById('mrRecentTitle').textContent = 'Saved on this device (' + arr.length + ' record' + (arr.length === 1 ? '' : 's') + ')';
+    wrap.innerHTML = '';
+    if (arr.length === 0) {
+        wrap.innerHTML = '<div class="mr-empty">No manual records yet.</div>';
+        return;
+    }
+    var sorted = arr.slice().sort(function(a, b) {
+        var ka = (a.created || a.ts || ''), kb = (b.created || b.ts || '');
+        return ka < kb ? 1 : (ka > kb ? -1 : 0);
+    }).slice(0, 50);
+    sorted.forEach(function(r) {
+        var it = itemByKey(r.item) || ITEMS[2];
+        var row = el('div', 'mr-row');
+        var txt = el('div', 'mr-txt');
+        txt.appendChild(document.createTextNode(r.target + ' \u00b7 ' + it.icon + ' ' + it.name + ' \u00d7' + (r.qty || 1)));
+        txt.appendChild(el('small', '', (r.ts || '').substring(0, 10) + ' \u00b7 by ' + (getInitials(r.admin || '') || r.admin || '') + (r.note ? ' \u00b7 ' + r.note : '')));
+        txt.title = r.target;
+        var del = el('button', 'rcard-remove', '\u00d7');
+        del.type = 'button';
+        del.title = 'Delete this record';
+        del.addEventListener('click', function() { deleteManualRecord(r.id); });
+        row.appendChild(txt);
+        row.appendChild(del);
+        wrap.appendChild(row);
+    });
+    if (arr.length > 50) wrap.appendChild(el('div', 'mr-empty', 'Showing the latest 50. See all in \uD83D\uDCCB Namelist.'));
+}
+
+function deleteManualRecord(id) {
+    if (!isSuperAdmin(currentTeacher())) return;
+    var arr = loadManualRecords();
+    var rec = arr.filter(function(r) { return r.id === id; })[0];
+    if (!rec) return;
+    if (!confirm('Delete this manual record?\n\n' + rec.target + '\n' + ((itemByKey(rec.item) || {}).name || rec.item) + ' \u00d7' + (rec.qty || 1) + ' \u00b7 ' + (rec.ts || '').substring(0, 10))) return;
+    saveManualRecords(arr.filter(function(r) { return r.id !== id; }));
+    renderManualRecent();
+    updateManualPreview();
+}
+
+function exportManualRecords() {
+    var arr = loadManualRecords();
+    if (arr.length === 0) { showToast('No manual records to export.', 'error'); return; }
+    var blob = new Blob([JSON.stringify(arr, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'manual_coupon_records_' + todayISO() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function() { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+function importManualRecords(e) {
+    var file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!isSuperAdmin(currentTeacher())) return;
+    var reader = new FileReader();
+    reader.onload = function() {
+        var incoming;
+        try { incoming = JSON.parse(reader.result); } catch (err) { incoming = null; }
+        if (!Array.isArray(incoming)) {
+            showToast('This file is not a valid manual record backup.', 'error');
+            return;
+        }
+        var arr = loadManualRecords();
+        var ids = {};
+        arr.forEach(function(r) { ids[r.id] = true; });
+        var added = 0;
+        incoming.forEach(function(r) {
+            if (!r || !r.target || !r.item || !r.ts) return;
+            if (!r.id) r.id = newRecId();
+            if (ids[r.id]) return;
+            ids[r.id] = true;
+            arr.push({ id: r.id, ts: String(r.ts), created: String(r.created || r.ts), admin: String(r.admin || ''),
+                       target: String(r.target), item: String(r.item), qty: parseInt(r.qty, 10) || 1, note: String(r.note || '').substring(0, 100) });
+            added++;
+        });
+        if (saveManualRecords(arr)) {
+            renderManualRecent();
+            showToast('\u2705 Imported <strong>' + added + '</strong> new record(s).' +
+                (incoming.length - added > 0 ? '<br><small>' + (incoming.length - added) + ' already existed or were invalid.</small>' : ''), 'success');
+        }
+    };
+    reader.readAsText(file);
+}
+
+/* ══════════════════════════════════════════════════════════════
+ *  NAMELIST (who took which item)
  * ────────────────────────────────────────────────────────────── */
 var ITEM_NAME_RE = /Lucky Draw Token|BBSS Surprise|Tuck Shop Cash Coupon/;
 var nlState = { source: 'sheet', data: [], loading: false, error: '', note: '', date: 'all', item: 'tuckshop', cls: '', q: '', filtered: [] };
@@ -2184,12 +2543,13 @@ async function loadNamelistFromSheet() {
     return rows;
 }
 
+/* Device backup = redemptions done on this device + KCH manual records */
 function loadNamelistFromDevice() {
     var arr = [];
     try { arr = JSON.parse(localStorage.getItem(LOCAL_LOG_KEY) || '[]'); } catch (e) { arr = []; }
     var rows = [];
     arr.forEach(function(r) { rows = rows.concat(parseRedemptionRecord(r.ts, r.admin, r.target, r.reason)); });
-    return rows;
+    return rows.concat(manualToRows(loadManualRecords()));
 }
 
 function saveLocalRedemptions(list) {
@@ -2216,9 +2576,10 @@ function openNamelist() {
           '<div class="nl-head"><h3>\uD83D\uDCCB Redemption Namelist</h3>' +
             '<button type="button" class="rcard-remove" id="nlClose" title="Close">\u00d7</button></div>' +
           '<div class="nl-sub">Shows which students took each item. For whole-class redemptions, the names come from ' +
-            '\u201c\uD83D\uDC65 Record who took what\u201d. Rows in red = items redeemed by a class without a student name.</div>' +
+            '\u201c\uD83D\uDC65 Record who took what\u201d. Rows in red = items redeemed by a class without a student name. ' +
+            'Green \u201cManual record (no stars)\u201d = recorded by KCH on this device without deducting stars.</div>' +
           '<div class="nl-filters">' +
-            '<select id="nlSource"><option value="sheet">Source: Google Sheet</option><option value="device">Source: This device (backup)</option></select>' +
+            '<select id="nlSource"><option value="sheet">Source: Google Sheet + manual records</option><option value="device">Source: This device (backup)</option></select>' +
             '<select id="nlItem"><option value="tuckshop">\uD83C\uDFEA Tuck Shop Cash Coupon</option>' +
               '<option value="lucky">\uD83C\uDF9F\uFE0F Lucky Draw Token</option><option value="bbss">\uD83C\uDF81 BBSS Surprise</option>' +
               '<option value="">All items</option></select>' +
@@ -2268,9 +2629,15 @@ async function reloadNamelist() {
         if (nlState.source === 'device') {
             nlState.data = loadNamelistFromDevice();
         } else {
-            nlState.data = await loadNamelistFromSheet();
-            if (nlState.data.length === 0 && loadNamelistFromDevice().length > 0) {
-                nlState.note = 'No item records found in the Google Sheet. Try \u201cSource: This device (backup)\u201d.';
+            var sheetRows = await loadNamelistFromSheet();
+            var manualRows = manualToRows(loadManualRecords());
+            nlState.data = sheetRows.concat(manualRows);
+            if (sheetRows.length === 0) {
+                var localLog = [];
+                try { localLog = JSON.parse(localStorage.getItem(LOCAL_LOG_KEY) || '[]'); } catch (e2) {}
+                if (localLog.length > 0) {
+                    nlState.note = 'No item records found in the Google Sheet. Try \u201cSource: This device (backup)\u201d.';
+                }
             }
         }
     } catch (e) {
@@ -2330,13 +2697,15 @@ function renderNamelist() {
     var list = filterNamelist();
     nlState.filtered = list;
 
-    var qty = 0, students = {}, unnamed = 0;
+    var qty = 0, students = {}, unnamed = 0, manualQty = 0;
     list.forEach(function(e) {
         qty += e.qty;
+        if (e.manual) manualQty += e.qty;
         if (e.named) students[e.code] = true; else unnamed += e.qty;
     });
     var itemLabel = nlState.item ? itemByKey(nlState.item).name : 'items';
     sum.innerHTML = '<strong>' + Object.keys(students).length + '</strong> student(s) \u00b7 Total <strong>' + qty + '</strong> ' + escapeHTML(itemLabel) +
+        (manualQty ? ' \u00b7 <span style="color:var(--green)">' + manualQty + ' manual (no stars)</span>' : '') +
         (unnamed ? ' \u00b7 <span style="color:var(--red)">' + unnamed + ' without a student name</span>' : '') +
         (nlState.note ? '<br>' + escapeHTML(nlState.note) : '');
 
@@ -2354,7 +2723,8 @@ function renderNamelist() {
     var tbody = el('tbody');
     var rows = namelistTableRows(list);
     rows.forEach(function(r, i) {
-        var tr = el('tr', list[i].named ? '' : 'unnamed');
+        var cls = !list[i].named ? 'unnamed' : (list[i].manual ? 'manual' : '');
+        var tr = el('tr', cls);
         r.forEach(function(cell) { tr.appendChild(el('td', '', cell)); });
         tbody.appendChild(tr);
     });
@@ -2588,7 +2958,7 @@ function handleServerFailure(data, prefixNote) {
     }
 }
 
-/* NEW: split big student batches into smaller requests */
+/* split big student batches into smaller requests */
 function chunkBatches(batches) {
     var out = [];
     batches.forEach(function(b) {
@@ -2653,7 +3023,7 @@ function dropTargets(list) {
     renderTargets();
 }
 
-/* NEW: keep a backup of redemptions on this device (for the namelist) */
+/* keep a backup of redemptions on this device (for the namelist) */
 function logRedemptionBatches(doneBatches, teacher) {
     var ts = getSchoolNowString();
     var list = [];
@@ -2733,7 +3103,7 @@ async function handleFormSubmit(event) {
         if (allTargets.length === 0) return;
     }
 
-    /* ─────────── NEW: Big list confirmation (ADD mode) ─────────── */
+    /* ─────────── Big list confirmation (ADD mode) ─────────── */
     if (actionMode === 'ADD' && (groupStudents.length >= BIG_LIST_CONFIRM || selectedClasses.length >= 4)) {
         var forms = {};
         groupStudents.forEach(function(s) { var f = 'S' + s.charAt(0); forms[f] = (forms[f] || 0) + 1; });
@@ -2788,7 +3158,7 @@ async function handleFormSubmit(event) {
             return;
         }
 
-        /* NEW: warn if class Cash Coupons have no student names */
+        /* warn if class Cash Coupons have no student names */
         var unnamedWarn = [];
         active.forEach(function(t) {
             if (!isClassTarget(t)) return;
