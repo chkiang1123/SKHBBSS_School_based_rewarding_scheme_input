@@ -490,7 +490,7 @@
         .nl-msg { padding: 30px; text-align: center; color: var(--text-muted); font-weight: 700; line-height: 1.6; }
         .nl-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
 
-        /* ── NEW: Manual Coupon Record modal (KCH only) ── */
+        /* ── Manual Coupon Record modal (KCH only) ── */
         .mr-box { max-width: 760px; overflow-y: auto; }
         .mr-warn {
             font-size: 12px; font-weight: 800; color: var(--green-text); background: var(--green-light);
@@ -523,6 +523,9 @@
         .mr-txt small { display: block; font-weight: 600; color: var(--text-muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .mr-row .rcard-remove { width: 28px; height: 28px; font-size: 16px; }
         .mr-empty { padding: 18px; text-align: center; color: var(--text-muted); font-size: 13px; font-weight: 700; }
+        .mr-sync { flex-shrink: 0; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+        .mr-sync.cloud { background: var(--green-light); color: var(--green-text); border: 1px solid var(--green); }
+        .mr-sync.local { background: var(--gold-light); color: var(--gold-text); border: 1px solid var(--gold); }
     </style>
 </head>
 <body>
@@ -752,7 +755,9 @@ var SCHOOL_TIMEZONE = 'Asia/Hong_Kong';
 var SUBMIT_CHUNK_SIZE = 50;         /* students per server request (big lists are split) */
 var BIG_LIST_CONFIRM = 40;          /* ask for confirmation when giving stars to this many students or more */
 var LOCAL_LOG_KEY = 'starRewardRedemptionLog_v1';
-var MANUAL_LOG_KEY = 'starRewardManualRecords_v1';   /* NEW: KCH manual records (no stars deducted) */
+var MANUAL_LOG_KEY = 'starRewardManualRecords_v1';   /* KCH manual records (no stars deducted) */
+var MANUAL_SYNC_CHUNK = 150;        /* manual records per server request */
+var MANUAL_TAG = 'Manual record (no stars)';
 
 /* ── Constants ── */
 var SPREADSHEET_ID = '1xD_LThLu70H5eG8jI9GX3FvkHS8AT6ud2upnkufYg6A';
@@ -1266,7 +1271,7 @@ function updateAdminUI(teacherName) {
         badge.classList.remove('visible');
         setActionMode('ADD');
     }
-    /* NEW: Manual Coupon Record button is for KCH (super admin) only */
+    /* Manual Coupon Record button is for KCH (super admin) only */
     document.getElementById('manualRecBtn').style.display = isSuperAdmin(teacherName) ? '' : 'none';
     if (!isSuperAdmin(teacherName)) {
         var mr = document.getElementById('mrOverlay');
@@ -2149,9 +2154,10 @@ function showBalanceFetchStatus(show) {
 }
 
 /* ══════════════════════════════════════════════════════════════
- *  NEW: MANUAL COUPON RECORD (KCH only — NO stars deducted)
- *  Saved on this device only. Nothing is sent to the server,
- *  so no student's star balance can change.
+ *  MANUAL COUPON RECORD (KCH only — NO stars deducted)
+ *  Saved to the Google Sheet "Redemptions" with 0 in "Stars Deducted"
+ *  (needs the Manual Record add-on in Code.gs). A copy is kept on this
+ *  device: ☁ = also in Google Sheet, 📱 = device only (upload later).
  * ────────────────────────────────────────────────────────────── */
 function loadManualRecords() {
     try {
@@ -2184,10 +2190,77 @@ function manualToRows(arr) {
             cls: p.code.substring(0, 2), code: p.code, name: p.name,
             item: r.item || 'tuckshop', qty: parseInt(r.qty, 10) || 1,
             named: true, manual: true,
-            via: 'Manual record (no stars)' + (r.note ? ' \u00b7 ' + r.note : '')
+            via: MANUAL_TAG + (r.note ? ' \u00b7 ' + r.note : '') + (r.synced ? '' : ' \u00b7 device only')
         });
     });
     return rows;
+}
+
+/* Clean a note so it cannot break the sheet text format */
+function cleanManualNote(s) {
+    return String(s || '').replace(/[\[\]|;=]/g, ' ').replace(/\s+/g, ' ').trim().substring(0, 100);
+}
+
+/* POST a manual-record action to Apps Script, expects JSON { success: true/false } */
+async function postManualAction(params) {
+    try {
+        var resp = await fetch(getScriptUrl(), { method: 'POST', body: new URLSearchParams(params) });
+        var text = await resp.text();
+        var data = null;
+        try { data = JSON.parse(text); } catch (e) {}
+        if (!data || typeof data.success !== 'boolean') {
+            return { success: false, networkError: true,
+                error: 'The server did not accept the manual record. (Admin: add the Manual Record add-on to Code.gs and deploy a NEW version.)' };
+        }
+        return data;
+    } catch (e) {
+        return { success: false, networkError: true,
+            error: 'Could not reach the server. Please check the internet connection and try again.' };
+    }
+}
+
+/* Upload records to the Redemptions sheet (0 stars). Returns ids that were saved. */
+async function uploadManualRecords(recs, teacher, code, btn) {
+    var savedIds = [];
+    var parts = Math.ceil(recs.length / MANUAL_SYNC_CHUNK);
+    for (var i = 0; i < recs.length; i += MANUAL_SYNC_CHUNK) {
+        var part = recs.slice(i, i + MANUAL_SYNC_CHUNK);
+        if (btn) btn.textContent = parts > 1
+            ? 'Saving to Google Sheet ' + (i / MANUAL_SYNC_CHUNK + 1) + ' / ' + parts + '...'
+            : 'Saving to Google Sheet...';
+        var res = await postManualAction({
+            action: 'manualRecord', teacherName: teacher, passcode: code,
+            records: JSON.stringify(part.map(function(r) {
+                return { id: r.id, ts: r.ts, target: r.target, item: r.item, qty: r.qty, note: r.note };
+            }))
+        });
+        if (!res.success) return { ok: false, savedIds: savedIds, error: res.error || 'Unknown error' };
+        part.forEach(function(r) { savedIds.push(r.id); });
+    }
+    return { ok: true, savedIds: savedIds };
+}
+
+/* Passcode check shared by save / upload / delete */
+async function checkManualPasscode(btn) {
+    var teacher = currentTeacher();
+    if (!isSuperAdmin(teacher)) {
+        showToast('Only KCH (Super Admin) can use Manual Coupon Record.', 'error');
+        return null;
+    }
+    var code = document.getElementById('passcode').value;
+    if (!/^\d{6}$/.test(code)) {
+        showToast('Please enter your 6-digit passcode on the left first.', 'error');
+        return null;
+    }
+    var btnText = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Checking passcode...'; }
+    var check = await verifyPasscode(teacher, code);
+    if (btn) { btn.disabled = false; btn.textContent = btnText; }
+    if (!check.valid) {
+        showToast('\u274C ' + escapeHTML(check.error || 'Incorrect passcode.') + '<br><small>Nothing was saved.</small>', 'error');
+        return null;
+    }
+    return { teacher: teacher, code: code };
 }
 
 function openManualRecord() {
@@ -2211,8 +2284,10 @@ function openManualRecord() {
         '<div class="nl-box mr-box">' +
           '<div class="nl-head"><h3>\u270D\uFE0F Manual Coupon Record</h3>' +
             '<button type="button" class="rcard-remove" id="mrClose" title="Close">\u00d7</button></div>' +
-          '<div class="mr-warn">\u2705 NO stars will be deducted. This only records which students took a coupon / item. ' +
-            'Records are saved on this device and appear in \uD83D\uDCCB Namelist (green \u201cManual record\u201d).</div>' +
+          '<div class="mr-warn">\u2705 NO stars will be deducted. Each record is saved to the Google Sheet ' +
+            '\u201cRedemptions\u201d with <strong>0</strong> in \u201cStars Deducted\u201d, so star balances do not change. ' +
+            'Records appear in \uD83D\uDCCB Namelist (green \u201cManual record\u201d). ' +
+            '\u2601\uFE0F = in Google Sheet \u00b7 \uD83D\uDCF1 = this device only (upload later).</div>' +
           '<div>' +
             '<label for="mrStudents">Students <span class="optional">(e.g. 4D05 4D12 \u00b7 2B 3 7 15 \u00b7 3C01-3C10 \u00b7 paste from Excel)</span></label>' +
             '<textarea id="mrStudents" placeholder="e.g.  1A05, 1A12, 2B 3 7"></textarea>' +
@@ -2225,11 +2300,12 @@ function openManualRecord() {
           '</div>' +
           '<div class="mr-preview" id="mrPreview"></div>' +
           '<div class="bulk-actions">' +
-            '<button type="button" class="bulk-btn green" id="mrSave">\uD83D\uDCBE Save record (no stars deducted)</button>' +
+            '<button type="button" class="bulk-btn green" id="mrSave">\uD83D\uDCBE Save record (0 \u2b50 deducted)</button>' +
             '<button type="button" class="bulk-btn secondary" id="mrClear">Clear</button>' +
           '</div>' +
-          '<div class="mr-section-title"><span id="mrRecentTitle">Saved on this device</span>' +
+          '<div class="mr-section-title"><span id="mrRecentTitle">Saved records</span>' +
             '<span class="nl-actions">' +
+              '<button type="button" class="board-btn kch" id="mrSync">\u2601\uFE0F Upload device-only</button>' +
               '<button type="button" class="board-btn" id="mrExport">\u2B07 Export backup</button>' +
               '<button type="button" class="board-btn" id="mrImport">\u2B06 Import backup</button>' +
               '<button type="button" class="board-btn primary" id="mrOpenNl">\uD83D\uDCCB Open Namelist</button>' +
@@ -2255,6 +2331,7 @@ function openManualRecord() {
         document.getElementById('mrNote').value = '';
         updateManualPreview();
     });
+    document.getElementById('mrSync').addEventListener('click', syncPendingManual);
     document.getElementById('mrExport').addEventListener('click', exportManualRecords);
     document.getElementById('mrImport').addEventListener('click', function() { document.getElementById('mrFile').click(); });
     document.getElementById('mrFile').addEventListener('change', importManualRecords);
@@ -2297,7 +2374,7 @@ function updateManualPreview() {
     if (p.students.length) html.push(escapeHTML(shortCodes(p.students, 30)));
     var dups = findManualDuplicates(p.students, item.key, date);
     if (dups.length) {
-        html.push('<span class="warn">\u26A0\uFE0F Already recorded today for this item: ' + escapeHTML(shortCodes(dups, 20)) + '</span>');
+        html.push('<span class="warn">\u26A0\uFE0F Already recorded on this date for this item: ' + escapeHTML(shortCodes(dups, 20)) + '</span>');
     }
     if (p.notFound.length) html.push('<span class="bad">\u2757 Not found (no such student): ' + escapeHTML(p.notFound.join(', ')) + '</span>');
     if (p.unknown.length) html.push('<span class="bad">\u2753 Not understood: ' + escapeHTML(p.unknown.join(', ')) + '</span>');
@@ -2305,45 +2382,27 @@ function updateManualPreview() {
 }
 
 async function saveManualRecord() {
-    var teacher = currentTeacher();
-    if (!isSuperAdmin(teacher)) {
-        showToast('Only KCH (Super Admin) can use Manual Coupon Record.', 'error');
-        return;
-    }
     var p = parseBulkText(document.getElementById('mrStudents').value);
     if (p.students.length === 0) {
         showToast('Please type at least one student.<br><small>e.g. 4D05, 2B 3 7, 3C01-3C10</small>', 'error');
         return;
     }
-
-    var code = document.getElementById('passcode').value;
-    if (!/^\d{6}$/.test(code)) {
-        showToast('Please enter your 6-digit passcode on the left first.', 'error');
-        return;
-    }
     var btn = document.getElementById('mrSave');
-    var btnText = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = 'Checking passcode...';
-    var check = await verifyPasscode(teacher, code);
-    btn.disabled = false;
-    btn.textContent = btnText;
-    if (!check.valid) {
-        showToast('\u274C ' + escapeHTML(check.error || 'Incorrect passcode.') + '<br><small>Nothing was saved.</small>', 'error');
-        return;
-    }
+    var auth = await checkManualPasscode(btn);
+    if (!auth) return;
 
     var item = itemByKey(document.getElementById('mrItem').value);
     var qty = parseInt(document.getElementById('mrQty').value, 10) || 1;
     var date = getManualDate();
-    var note = document.getElementById('mrNote').value.replace(/\s+/g, ' ').trim().substring(0, 100);
+    var note = cleanManualNote(document.getElementById('mrNote').value);
     var dups = findManualDuplicates(p.students, item.key, date);
 
     var msg = '\u270D\uFE0F <strong>Save manual record?</strong><br><br>' +
         'Students: <strong>' + p.students.length + '</strong><br>' +
         'Item: <strong>' + escapeHTML(item.name) + ' \u00d7' + qty + '</strong> each<br>' +
         'Date: <strong>' + escapeHTML(date) + '</strong><br>' +
-        '<strong style="color:var(--green)">No stars will be deducted.</strong>';
+        'Saved to: <strong>Google Sheet \u201cRedemptions\u201d</strong><br>' +
+        '<strong style="color:var(--green)">Stars Deducted = 0 (no stars will be deducted).</strong>';
     if (p.notFound.length || p.unknown.length) {
         msg += '<br><br>\u2757 These will be skipped: ' + escapeHTML(p.notFound.concat(p.unknown).join(', '));
     }
@@ -2357,24 +2416,86 @@ async function saveManualRecord() {
     var time = getSchoolNowString().substring(11);
     var created = getSchoolNowString();
     var newRecs = p.students.map(function(s) {
-        return { id: newRecId(), ts: date + ' ' + time, created: created, admin: teacher,
-                 target: s, item: item.key, qty: qty, note: note };
+        return { id: newRecId(), ts: date + ' ' + time, created: created, admin: auth.teacher,
+                 target: s, item: item.key, qty: qty, note: note, synced: false };
     });
+
+    var btnText = btn.textContent;
+    btn.disabled = true;
+    var up = await uploadManualRecords(newRecs, auth.teacher, auth.code, btn);
+    btn.disabled = false;
+    btn.textContent = btnText;
+
+    var ids = {};
+    up.savedIds.forEach(function(id) { ids[id] = true; });
+    newRecs.forEach(function(r) { if (ids[r.id]) r.synced = true; });
+
+    if (!up.ok) {
+        var keep = await showConfirmDialog(
+            '\u26A0\uFE0F <strong>Could not save to the Google Sheet</strong><br><br>' + escapeHTML(up.error) +
+            (up.savedIds.length ? '<br><br>\u2705 ' + up.savedIds.length + ' record(s) were saved to the sheet before the error.' : '') +
+            '<br><br>Keep the other <strong>' + (newRecs.length - up.savedIds.length) + '</strong> record(s) on this device only? ' +
+            'You can upload them later with \u201c\u2601\uFE0F Upload device-only\u201d.',
+            'Keep on device', 'Discard');
+        if (!keep) newRecs = newRecs.filter(function(r) { return r.synced; });
+    }
+    if (newRecs.length === 0) { renderManualRecent(); return; }
+
     var arr = loadManualRecords().concat(newRecs);
     if (!saveManualRecords(arr)) return;
 
+    var nCloud = newRecs.filter(function(r) { return r.synced; }).length;
+    var nLocal = newRecs.length - nCloud;
     document.getElementById('mrStudents').value = '';
     updateManualPreview();
     renderManualRecent();
-    document.getElementById('mrPreview').innerHTML = '<span class="good">\u2705 Saved <strong>' + newRecs.length +
-        '</strong> record(s): ' + escapeHTML(item.name) + ' \u00d7' + qty + ' \u00b7 ' + escapeHTML(date) + '. No stars deducted.</span>';
+    document.getElementById('mrPreview').innerHTML =
+        (nCloud ? '<span class="good">\u2705 Saved <strong>' + nCloud + '</strong> record(s) to Google Sheet \u201cRedemptions\u201d (0 \u2b50): ' +
+            escapeHTML(item.name) + ' \u00d7' + qty + ' \u00b7 ' + escapeHTML(date) + '.</span>' : '') +
+        (nCloud && nLocal ? '<br>' : '') +
+        (nLocal ? '<span class="warn">\uD83D\uDCF1 <strong>' + nLocal + '</strong> record(s) kept on this device only. Tap \u201c\u2601\uFE0F Upload device-only\u201d later.</span>' : '');
+}
+
+/* Upload records that are only on this device */
+async function syncPendingManual() {
+    var arr = loadManualRecords();
+    var pending = arr.filter(function(r) { return !r.synced; });
+    if (pending.length === 0) {
+        showToast('\u2601\uFE0F All manual records are already in the Google Sheet.', 'success');
+        return;
+    }
+    var btn = document.getElementById('mrSync');
+    var auth = await checkManualPasscode(btn);
+    if (!auth) return;
+    var ok = await showConfirmDialog('\u2601\uFE0F Upload <strong>' + pending.length + '</strong> device-only record(s) to Google Sheet \u201cRedemptions\u201d?<br><br>' +
+        '<strong style="color:var(--green)">Stars Deducted = 0.</strong> Records already in the sheet will not be added twice.', 'Upload', 'Go back');
+    if (!ok) return;
+
+    var btnText = btn.textContent;
+    btn.disabled = true;
+    var up = await uploadManualRecords(pending, auth.teacher, auth.code, btn);
+    btn.disabled = false;
+    btn.textContent = btnText;
+
+    var ids = {};
+    up.savedIds.forEach(function(id) { ids[id] = true; });
+    arr.forEach(function(r) { if (ids[r.id]) r.synced = true; });
+    saveManualRecords(arr);
+    renderManualRecent();
+
+    if (up.ok) showToast('\u2705 Uploaded <strong>' + up.savedIds.length + '</strong> record(s) to the Google Sheet. 0 \u2b50 deducted.', 'success');
+    else showToast('\u26A0\uFE0F Uploaded ' + up.savedIds.length + ' of ' + pending.length + '.<br>' + escapeHTML(up.error), 'error');
 }
 
 function renderManualRecent() {
     var wrap = document.getElementById('mrRecent');
     if (!wrap) return;
     var arr = loadManualRecords();
-    document.getElementById('mrRecentTitle').textContent = 'Saved on this device (' + arr.length + ' record' + (arr.length === 1 ? '' : 's') + ')';
+    var nLocal = arr.filter(function(r) { return !r.synced; }).length;
+    document.getElementById('mrRecentTitle').textContent = 'Saved records (' + arr.length +
+        (arr.length ? ' \u00b7 \u2601\uFE0F ' + (arr.length - nLocal) + ' in sheet \u00b7 \uD83D\uDCF1 ' + nLocal + ' device only' : '') + ')';
+    var syncBtn = document.getElementById('mrSync');
+    if (syncBtn) syncBtn.style.display = nLocal ? '' : 'none';
     wrap.innerHTML = '';
     if (arr.length === 0) {
         wrap.innerHTML = '<div class="mr-empty">No manual records yet.</div>';
@@ -2391,24 +2512,39 @@ function renderManualRecent() {
         txt.appendChild(document.createTextNode(r.target + ' \u00b7 ' + it.icon + ' ' + it.name + ' \u00d7' + (r.qty || 1)));
         txt.appendChild(el('small', '', (r.ts || '').substring(0, 10) + ' \u00b7 by ' + (getInitials(r.admin || '') || r.admin || '') + (r.note ? ' \u00b7 ' + r.note : '')));
         txt.title = r.target;
+        var badge = el('span', 'mr-sync ' + (r.synced ? 'cloud' : 'local'), r.synced ? '\u2601\uFE0F Sheet' : '\uD83D\uDCF1 Device');
+        badge.title = r.synced ? 'Saved in Google Sheet "Redemptions" (0 stars)' : 'Only on this device \u2014 not in the Google Sheet yet';
         var del = el('button', 'rcard-remove', '\u00d7');
         del.type = 'button';
         del.title = 'Delete this record';
         del.addEventListener('click', function() { deleteManualRecord(r.id); });
         row.appendChild(txt);
+        row.appendChild(badge);
         row.appendChild(del);
         wrap.appendChild(row);
     });
     if (arr.length > 50) wrap.appendChild(el('div', 'mr-empty', 'Showing the latest 50. See all in \uD83D\uDCCB Namelist.'));
 }
 
-function deleteManualRecord(id) {
+async function deleteManualRecord(id) {
     if (!isSuperAdmin(currentTeacher())) return;
     var arr = loadManualRecords();
     var rec = arr.filter(function(r) { return r.id === id; })[0];
     if (!rec) return;
-    if (!confirm('Delete this manual record?\n\n' + rec.target + '\n' + ((itemByKey(rec.item) || {}).name || rec.item) + ' \u00d7' + (rec.qty || 1) + ' \u00b7 ' + (rec.ts || '').substring(0, 10))) return;
-    saveManualRecords(arr.filter(function(r) { return r.id !== id; }));
+    var label = rec.target + '\n' + ((itemByKey(rec.item) || {}).name || rec.item) + ' \u00d7' + (rec.qty || 1) + ' \u00b7 ' + (rec.ts || '').substring(0, 10);
+    if (!confirm('Delete this manual record?\n\n' + label + (rec.synced ? '\n\nThe row will also be removed from the Google Sheet (0-star rows only).' : ''))) return;
+
+    if (rec.synced) {
+        var auth = await checkManualPasscode(null);
+        if (!auth) return;
+        var res = await postManualAction({ action: 'manualDelete', teacherName: auth.teacher, passcode: auth.code, id: id });
+        if (!res.success) {
+            showToast('\u274C Could not delete from the Google Sheet.<br>' + escapeHTML(res.error || 'Unknown error') + '<br><small>Nothing was deleted.</small>', 'error');
+            return;
+        }
+        if (!res.deleted) showToast('This record was not found in the Google Sheet (maybe already deleted). Removed from this device.', 'success');
+    }
+    saveManualRecords(loadManualRecords().filter(function(r) { return r.id !== id; }));
     renderManualRecent();
     updateManualPreview();
 }
@@ -2448,13 +2584,15 @@ function importManualRecords(e) {
             if (ids[r.id]) return;
             ids[r.id] = true;
             arr.push({ id: r.id, ts: String(r.ts), created: String(r.created || r.ts), admin: String(r.admin || ''),
-                       target: String(r.target), item: String(r.item), qty: parseInt(r.qty, 10) || 1, note: String(r.note || '').substring(0, 100) });
+                       target: String(r.target), item: String(r.item), qty: parseInt(r.qty, 10) || 1,
+                       note: cleanManualNote(r.note), synced: !!r.synced });
             added++;
         });
         if (saveManualRecords(arr)) {
             renderManualRecent();
             showToast('\u2705 Imported <strong>' + added + '</strong> new record(s).' +
-                (incoming.length - added > 0 ? '<br><small>' + (incoming.length - added) + ' already existed or were invalid.</small>' : ''), 'success');
+                (incoming.length - added > 0 ? '<br><small>' + (incoming.length - added) + ' already existed or were invalid.</small>' : '') +
+                '<br><small>\uD83D\uDCF1 Device-only records can be uploaded with \u201c\u2601\uFE0F Upload device-only\u201d.</small>', 'success');
         }
     };
     reader.readAsText(file);
@@ -2484,6 +2622,9 @@ function parseRedemptionRecord(ts, admin, target, reason) {
     var isCls = isClassTarget(target);
     var date = parseTsDate(ts);
     var named = { lucky: [], bbss: [], tuckshop: [] };
+
+    /* Manual record rows in the sheet (0 stars deducted) */
+    var manualMatch = reason.match(/Manual record \(no stars\)(?:\s*\u00b7\s*([^\[|]*))?/);
 
     var ti = reason.indexOf('Taken by:');
     if (ti !== -1) {
@@ -2519,6 +2660,14 @@ function parseRedemptionRecord(ts, admin, target, reason) {
                        item: it.key, qty: qty, named: true, via: 'Own stars' });
         }
     });
+
+    if (manualMatch) {
+        var mNote = (manualMatch[1] || '').trim();
+        out.forEach(function(r) {
+            r.manual = true;
+            r.via = MANUAL_TAG + (mNote ? ' \u00b7 ' + mNote : '');
+        });
+    }
     return out;
 }
 
@@ -2577,9 +2726,9 @@ function openNamelist() {
             '<button type="button" class="rcard-remove" id="nlClose" title="Close">\u00d7</button></div>' +
           '<div class="nl-sub">Shows which students took each item. For whole-class redemptions, the names come from ' +
             '\u201c\uD83D\uDC65 Record who took what\u201d. Rows in red = items redeemed by a class without a student name. ' +
-            'Green \u201cManual record (no stars)\u201d = recorded by KCH on this device without deducting stars.</div>' +
+            'Green \u201cManual record (no stars)\u201d = recorded by KCH with 0 stars deducted (saved in the Redemptions sheet).</div>' +
           '<div class="nl-filters">' +
-            '<select id="nlSource"><option value="sheet">Source: Google Sheet + manual records</option><option value="device">Source: This device (backup)</option></select>' +
+            '<select id="nlSource"><option value="sheet">Source: Google Sheet (+ device-only manual records)</option><option value="device">Source: This device (backup)</option></select>' +
             '<select id="nlItem"><option value="tuckshop">\uD83C\uDFEA Tuck Shop Cash Coupon</option>' +
               '<option value="lucky">\uD83C\uDF9F\uFE0F Lucky Draw Token</option><option value="bbss">\uD83C\uDF81 BBSS Surprise</option>' +
               '<option value="">All items</option></select>' +
@@ -2630,7 +2779,8 @@ async function reloadNamelist() {
             nlState.data = loadNamelistFromDevice();
         } else {
             var sheetRows = await loadNamelistFromSheet();
-            var manualRows = manualToRows(loadManualRecords());
+            /* synced manual records are already in the sheet - only add device-only ones */
+            var manualRows = manualToRows(loadManualRecords().filter(function(r) { return !r.synced; }));
             nlState.data = sheetRows.concat(manualRows);
             if (sheetRows.length === 0) {
                 var localLog = [];
