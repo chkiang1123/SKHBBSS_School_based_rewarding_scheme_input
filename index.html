@@ -163,6 +163,46 @@
             overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
         }
 
+        /* ── NEW: Bulk input box (Office staff / Super admin) ── */
+        .bulk-box {
+            display: none; margin-top: 18px; padding: 14px; border: 1.5px solid var(--admin-border);
+            border-radius: 14px; background: var(--admin-bg);
+        }
+        .bulk-box.visible { display: block; }
+        .bulk-title { font-weight: 800; font-size: 15px; color: var(--admin-text); }
+        .bulk-sub { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-top: 4px; line-height: 1.6; }
+        .bulk-sub code {
+            background: var(--card-bg); border: 1px solid var(--border); border-radius: 5px;
+            padding: 0 4px; font-size: 11px; color: var(--text); font-family: Consolas, monospace;
+        }
+        .bulk-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .bulk-chip {
+            padding: 6px 11px; border-radius: 20px; border: 1.5px solid var(--admin-border);
+            background: var(--card-bg); color: var(--admin-text); font-weight: 800; font-size: 12px;
+            cursor: pointer; font-family: inherit; touch-action: manipulation;
+        }
+        .bulk-chip:hover { background: var(--admin-bg); }
+        .bulk-box textarea { height: 72px; font-size: 15px; background: var(--card-bg); }
+        .bulk-preview {
+            margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--card-bg);
+            border: 1.5px solid var(--border); font-size: 12px; font-weight: 700; color: var(--text-muted); line-height: 1.7;
+            word-break: break-word;
+        }
+        .bulk-preview strong { color: var(--text); }
+        .bulk-preview .bad { color: var(--red); }
+        .bulk-preview .good { color: var(--green); }
+        .bulk-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+        .bulk-btn {
+            flex: 1 1 160px; padding: 11px 10px; border-radius: 10px; border: none;
+            background: var(--indigo); color: #fff; font-weight: 800; font-size: 14px;
+            cursor: pointer; font-family: inherit; touch-action: manipulation;
+        }
+        .bulk-btn:hover { background: var(--indigo-hover); }
+        .bulk-btn.secondary {
+            flex: 0 1 auto; background: var(--card-bg); color: var(--text); border: 1.5px solid var(--border);
+        }
+        .bulk-btn.secondary:hover { border-color: var(--indigo); }
+
         /* ── Reward list (each target has its own stars) ── */
         .sl-toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
         .sl-hint { font-size: 12px; font-weight: 700; color: var(--text-muted); }
@@ -197,7 +237,7 @@
         .cart-qty.sm .qty-btn { width: 36px; height: 36px; font-size: 18px; }
         .cart-qty.sm .qty-value { width: 54px; line-height: 36px; font-size: 15px; }
 
-        /* ── NEW: Daily usage box ── */
+        /* ── Daily usage box ── */
         .daily-usage {
             display: none; margin-top: 8px; padding: 10px 12px; border-radius: 10px;
             background: var(--inactive-bg); border: 1.5px solid var(--inactive-border);
@@ -273,7 +313,6 @@
         }
         .toast-box.success-toast button { background: var(--green); }
         .toast-box.error-toast button { background: var(--red); }
-        /* NEW: warning / confirm dialog */
         .toast-box.warn-toast { max-width: 420px; }
         .toast-box.warn-toast p { text-align: left; font-size: 14px; }
         .toast-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
@@ -313,6 +352,8 @@
         .board-btn:hover { border-color: var(--gold); background: var(--gold-light); }
         .board-btn.danger { color: var(--red); }
         .board-btn.danger:hover { border-color: var(--red); background: var(--red-light); }
+        .board-btn.primary { border-color: var(--indigo); color: var(--indigo); }
+        .board-btn.primary:hover { background: var(--admin-bg); border-color: var(--indigo); }
 
         .board-stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 6px; }
         .stat-chip {
@@ -379,6 +420,70 @@
             font-weight: 700; font-size: 12px; cursor: pointer; text-decoration: underline; padding: 2px 0;
         }
         .link-btn:hover { color: var(--indigo-hover); }
+
+        /* ── NEW: Record who took what (class carts) ── */
+        .assign-toggle {
+            width: 100%; padding: 9px 10px; border-radius: 10px; border: 1.5px dashed var(--indigo);
+            background: var(--card-bg); color: var(--indigo); font-weight: 800; font-size: 12px;
+            cursor: pointer; font-family: inherit; text-align: left; touch-action: manipulation;
+        }
+        .assign-toggle:hover { background: var(--admin-bg); }
+        .assign-toggle.has-names { border-style: solid; background: var(--admin-bg); }
+        .assign-panel {
+            display: none; border: 1.5px solid var(--admin-border); border-radius: 12px;
+            background: var(--card-bg); padding: 8px;
+        }
+        .assign-panel.open { display: block; }
+        .assign-tools {
+            display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+            font-size: 11px; font-weight: 800; color: var(--text-muted); margin-bottom: 6px;
+        }
+        .assign-tools .link-btn { margin-left: auto; color: var(--red); }
+        .assign-tip { font-size: 11px; font-weight: 600; color: var(--text-muted); line-height: 1.5; margin-bottom: 6px; }
+        .assign-list { max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
+        .as-row { display: flex; align-items: center; gap: 5px; padding: 3px 5px; border-radius: 8px; }
+        .as-row.has { background: var(--gold-light); }
+        .as-name {
+            flex: 1; min-width: 0; font-size: 12px; font-weight: 800; color: var(--text);
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .as-name small { font-weight: 600; color: var(--text-muted); font-size: 11px; }
+        .as-btn {
+            width: 34px; height: 30px; border-radius: 8px; border: 1.5px solid var(--border);
+            background: var(--input-bg); cursor: pointer; font-size: 15px; line-height: 1; padding: 0;
+            flex-shrink: 0; touch-action: manipulation; opacity: 0.55;
+        }
+        .as-btn:hover { opacity: 1; border-color: var(--gold); }
+        .as-btn.on { border-color: var(--gold); background: var(--gold); opacity: 1; }
+        .assign-tools .as-btn { opacity: 1; }
+
+        /* ── NEW: Namelist modal ── */
+        .nl-box {
+            background: var(--card-bg); width: 96%; max-width: 1000px; max-height: 92vh;
+            border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 10px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.25); animation: scaleIn .25s ease;
+        }
+        .nl-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .nl-head h3 { font-size: 20px; font-weight: 800; color: var(--text); }
+        .nl-sub { font-size: 12px; color: var(--text-muted); font-weight: 600; line-height: 1.5; }
+        .nl-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+        .nl-filters select, .nl-filters input {
+            width: auto; flex: 1 1 150px; margin-top: 0; padding: 8px 10px; font-size: 14px;
+        }
+        .nl-summary {
+            font-size: 13px; font-weight: 800; color: var(--gold-text); background: var(--gold-light);
+            border-radius: 10px; padding: 8px 12px; line-height: 1.6;
+        }
+        .nl-table-wrap { flex: 1; overflow: auto; border: 1.5px solid var(--border); border-radius: 12px; min-height: 160px; }
+        .nl-table { width: 100%; border-collapse: collapse; font-size: 13px; color: var(--text); }
+        .nl-table th {
+            position: sticky; top: 0; background: var(--inactive-bg); text-align: left; padding: 8px;
+            font-weight: 800; font-size: 12px; color: var(--text-muted); border-bottom: 1.5px solid var(--border); white-space: nowrap;
+        }
+        .nl-table td { padding: 7px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+        .nl-table tr.unnamed td { color: var(--red-text); font-style: italic; }
+        .nl-msg { padding: 30px; text-align: center; color: var(--text-muted); font-weight: 700; line-height: 1.6; }
+        .nl-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
     </style>
 </head>
 <body>
@@ -428,6 +533,41 @@
                 <option value="4">&#11088;&#11088;&#11088;&#11088; 4 Stars</option>
                 <option value="5">&#11088;&#11088;&#11088;&#11088;&#11088; 5 Stars</option>
             </select>
+        </div>
+
+        <!-- NEW: Bulk input (Office staff & Super admin, ADD mode) -->
+        <div class="bulk-box" id="bulkSection">
+            <div class="bulk-title">&#9889; Bulk Input</div>
+            <div class="bulk-sub">
+                Type class + class number. Separate with spaces, commas or new lines &mdash; you can also paste a column from Excel.<br>
+                <code>1A05 1A12</code> &middot; <code>2B 3 7 15</code> (= 2B03, 2B07, 2B15) &middot; <code>3C01-3C10</code> &middot;
+                <code>4D</code> (every student in 4D) &middot; <code>1A-1D</code> &middot; <code>S5</code> (all Form 5) &middot; <code>ALL</code> (whole school)
+            </div>
+
+            <label>Quick start <span class="optional">(tap to add to the box below)</span></label>
+            <div class="bulk-quick">
+                <button type="button" class="bulk-chip" onclick="bulkInsert('ALL')">&#127979; Whole School</button>
+                <button type="button" class="bulk-chip" onclick="bulkInsert('S1')">S1</button>
+                <button type="button" class="bulk-chip" onclick="bulkInsert('S2')">S2</button>
+                <button type="button" class="bulk-chip" onclick="bulkInsert('S3')">S3</button>
+                <button type="button" class="bulk-chip" onclick="bulkInsert('S4')">S4</button>
+                <button type="button" class="bulk-chip" onclick="bulkInsert('S5')">S5</button>
+                <button type="button" class="bulk-chip" onclick="bulkInsert('S6')">S6</button>
+            </div>
+
+            <label for="bulkAdd">Students to give stars</label>
+            <textarea id="bulkAdd" oninput="updateBulkPreview()" placeholder="e.g.  ALL    or    1A05, 1A12, 2B 3 7 15, 3C01-3C10"></textarea>
+
+            <label for="bulkExcept">Except &mdash; who cannot get stars <span class="optional">(optional)</span></label>
+            <textarea id="bulkExcept" oninput="updateBulkPreview()" placeholder="e.g.  1A07, 2C15, 5D 3 9"></textarea>
+
+            <div class="bulk-preview" id="bulkPreview"></div>
+
+            <div class="bulk-actions">
+                <button type="button" class="bulk-btn" onclick="applyBulk()">&#9989; Add to Reward List</button>
+                <button type="button" class="bulk-btn secondary" onclick="removeBulkFromList()">&#10134; Remove these from list</button>
+                <button type="button" class="bulk-btn secondary" onclick="clearBulkBoxes()">Clear</button>
+            </div>
         </div>
 
         <div id="classStreamSection">
@@ -514,6 +654,7 @@
             <div class="board-sub" id="boardSub">Add a class or student on the left &mdash; each one gets its own cart.</div>
         </div>
         <div class="board-actions">
+            <button type="button" class="board-btn primary" onclick="openNamelist()">&#128203; Namelist</button>
             <button type="button" class="board-btn" onclick="refreshBalances()">&#8635; Refresh Balances</button>
             <button type="button" class="board-btn" onclick="emptyAllCarts()">&#129529; Empty All Carts</button>
             <button type="button" class="board-btn danger" onclick="removeAllTargets()">&#10005; Remove All</button>
@@ -553,21 +694,31 @@ var REDEEM_ONLY_ADMINS = [
     'Admin 4'
 ];
 
+/* NEW: Office staff — Add Stars only, with Bulk Input, no daily limit warning */
+var OFFICE_STAFF = [
+    'Office 1',
+    'Office 2',
+    'Office 3'
+];
+
 /* ══════════════════════════════════════════════════════════════
- *  NEW: Awarding rules
- *  - STUDENT_MAX_STARS   : hard limit per student per submission
- *  - DAILY_STUDENT_LIMIT : suggested max students per teacher per day (warning only)
- *  - DAILY_CLASS_LIMIT   : suggested max whole-class awards per teacher per day (warning only)
+ *  Awarding rules
  * ────────────────────────────────────────────────────────────── */
 var STUDENT_MAX_STARS = 2;
+var OFFICE_STUDENT_MAX_STARS = 2;   /* max stars per student per submission for Office staff */
 var DAILY_STUDENT_LIMIT = 10;
 var DAILY_CLASS_LIMIT = 1;
 var SCHOOL_TIMEZONE = 'Asia/Hong_Kong';
+var SUBMIT_CHUNK_SIZE = 50;         /* students per server request (big lists are split) */
+var BIG_LIST_CONFIRM = 40;          /* ask for confirmation when giving stars to this many students or more */
+var LOCAL_LOG_KEY = 'starRewardRedemptionLog_v1';
 
 /* ── Constants ── */
 var SPREADSHEET_ID = '1xD_LThLu70H5eG8jI9GX3FvkHS8AT6ud2upnkufYg6A';
 var isSubmitting = false;
 var MAX_STARS = 5;   /* highest number of stars per whole class */
+
+var ALL_CLASSES = ["1A","1B","1C","1D","2A","2B","2C","2D","3A","3B","3C","3D","4A","4B","4C","4D","5A","5B","5C","5D","6A","6B","6C","6D"];
 
 var ITEMS = [
     { key: 'lucky',    icon: '\uD83C\uDF9F\uFE0F', name: 'Lucky Draw Token',      cost: 1 },
@@ -593,7 +744,7 @@ var TEACHERS = [
     "Tang Wui Wa (TWW)", "Toa Wai Fook (TWF)", "Tong Sai Yeung (TSY)", "Tsao Man Fai (TMF)",
     "Tsoi Yiu Lam (TYL)", "Wong Hui Wing (WHW)", "Wong Kwok Tai (WKT)", "Wong Man Han (WMH)",
     "Wong Shing Fung (WSF)", "Wong Suk Yin (WSY)", "Yao Hing Man (YHM)", "Yip Kin Man (YKM)",
-    "Yu Siu Ping (YSP)", "Admin 1", "Admin 2", "Admin 3", "Admin 4"
+    "Yu Siu Ping (YSP)", "Office 1", "Office 2", "Office 3", "Admin 1", "Admin 2", "Admin 3", "Admin 4"
 ];
 
 /* ── Students ── */
@@ -638,7 +789,14 @@ var cardRefs = {};
 var newlyAdded = {};
 var pendingResolve = null;
 
-/* NEW: today's record of the selected teacher (for daily limit warnings) */
+/* NEW: class cart -> { "1A05 CHAN ...": "tuckshop" } (who took what) */
+var assignments = {};
+var assignOpen = {};
+
+/* NEW: student code index, e.g. "1A05" -> "1A05 CHAN TSZ WING 陳紫穎" */
+var STUDENT_BY_CODE = {};
+
+/* today's record of the selected teacher (for daily limit warnings) */
 var todayUsage = { teacher: '', loaded: false, loading: false, failed: false, students: {}, classCount: 0 };
 var usageSeq = 0;
 
@@ -653,7 +811,7 @@ function showToast(message, type) {
     document.body.appendChild(overlay);
 }
 
-/* NEW: Confirm dialog with two buttons. Resolves true (continue) / false (go back). */
+/* Confirm dialog with two buttons. Resolves true (continue) / false (go back). */
 function showConfirmDialog(html, okText, cancelText) {
     return new Promise(function(resolve) {
         var overlay = document.createElement('div');
@@ -758,7 +916,7 @@ async function calculateBalances(targets) {
 }
 
 /* ══════════════════════════════════════════════════════════════
- *  NEW: Daily limit check (reads today's rows from the Records sheet)
+ *  Daily limit check (reads today's rows from the Records sheet)
  * ────────────────────────────────────────────────────────────── */
 function getSchoolToday() {
     var o = {};
@@ -771,6 +929,20 @@ function getSchoolToday() {
         o = { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate() };
     }
     return { y: parseInt(o.year, 10), m: parseInt(o.month, 10), d: parseInt(o.day, 10) };
+}
+
+/* NEW: "YYYY-MM-DD HH:MM:SS" in school time (for the device backup log) */
+function getSchoolNowString() {
+    try {
+        var o = {};
+        new Intl.DateTimeFormat('en-CA', {
+            timeZone: SCHOOL_TIMEZONE, year: 'numeric', month: '2-digit', day: '2-digit',
+            hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+        }).formatToParts(new Date()).forEach(function(p) { o[p.type] = p.value; });
+        return o.year + '-' + o.month + '-' + o.day + ' ' + o.hour + ':' + o.minute + ':' + o.second;
+    } catch (e) {
+        return new Date().toISOString().replace('T', ' ').substring(0, 19);
+    }
 }
 
 /* Supports: "2026年11月24日 下午04:56:14", "2026/11/24 16:56:14", "2026-11-24",
@@ -789,6 +961,24 @@ function isTimestampToday(ts, today) {
     }
     return false;
 }
+
+/* NEW: turn a timestamp into { y, m, d } (used by the namelist date filter) */
+function parseTsDate(ts) {
+    if (!ts) return null;
+    var m = ts.match(/Date\((\d{4}),\s*(\d{1,2}),\s*(\d{1,2})/);
+    if (m) return { y: +m[1], m: +m[2] + 1, d: +m[3] };
+    m = ts.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);
+    if (m) {
+        var a = +m[1], b = +m[2];
+        if (a > 12) return { y: +m[3], m: b, d: a };
+        if (b > 12) return { y: +m[3], m: a, d: b };
+        return { y: +m[3], m: b, d: a };
+    }
+    m = ts.match(/(\d{4})\D{1,3}(\d{1,2})\D{1,3}(\d{1,2})/);
+    if (m && +m[2] >= 1 && +m[2] <= 12) return { y: +m[1], m: +m[2], d: +m[3] };
+    return null;
+}
+function dayIndex(y, m, d) { return Math.floor(Date.UTC(y, m - 1, d) / 86400000); }
 
 async function fetchTodayUsage(teacher) {
     var url = 'https://docs.google.com/spreadsheets/d/' + SPREADSHEET_ID +
@@ -824,7 +1014,7 @@ function loadTodayUsage(teacher) {
     todayUsage = { teacher: teacher, loaded: false, loading: !!teacher, failed: false, students: {}, classCount: 0 };
     updateDailyUsageBox();
 
-    if (!teacher || isRedeemOnlyAdmin(teacher)) {
+    if (!teacher || isRedeemOnlyAdmin(teacher) || isOfficeStaff(teacher)) {
         todayUsage.loading = false;
         updateDailyUsageBox();
         return Promise.resolve(todayUsage);
@@ -861,7 +1051,7 @@ function updateDailyUsageBox() {
     var box = document.getElementById('dailyUsage');
     if (!box) return;
     var teacher = document.getElementById('teacherName').value;
-    if (!teacher || isDeductMode() || isRedeemOnlyAdmin(teacher)) {
+    if (!teacher || isDeductMode() || isRedeemOnlyAdmin(teacher) || isOfficeStaff(teacher)) {
         box.style.display = 'none';
         return;
     }
@@ -942,8 +1132,6 @@ function setPasscodeStatus(type, text) {
     input.classList.toggle('invalid', type === 'bad');
 }
 
-/* Asks the server whether this teacher + passcode is correct.
- * Returns { valid: true } or { valid: false, error, networkError? } */
 async function verifyPasscode(teacher, code) {
     var key = teacher + '|' + code;
     if (passState.key === key && passState.status === 'ok') return { valid: true };
@@ -972,7 +1160,7 @@ async function verifyPasscode(teacher, code) {
             error: 'Could not reach the server to check the passcode. Please check the internet connection and try again.' };
     }
 
-    if (seq !== verifySeq) return result;   /* user changed the name/passcode meanwhile - ignore old answer */
+    if (seq !== verifySeq) return result;
 
     if (result.valid) {
         passState.status = 'ok';
@@ -987,7 +1175,6 @@ async function verifyPasscode(teacher, code) {
     return result;
 }
 
-/* Called whenever the teacher name or passcode changes */
 function scheduleVerify() {
     clearTimeout(verifyTimer);
     var teacher = document.getElementById('teacherName').value;
@@ -995,7 +1182,7 @@ function scheduleVerify() {
 
     if (passState.key !== teacher + '|' + code) {
         passState = { key: '', status: 'idle' };
-        verifySeq++;                          /* cancel any check still running */
+        verifySeq++;
     }
     if (!code) { setPasscodeStatus('', ''); return; }
     if (!/^\d{6}$/.test(code)) { setPasscodeStatus('hint', code.length + ' / 6 digits'); return; }
@@ -1008,6 +1195,9 @@ function scheduleVerify() {
 function isSuperAdmin(name) { return SUPER_ADMINS.indexOf(name) !== -1; }
 function isRedeemOnlyAdmin(name) { return REDEEM_ONLY_ADMINS.indexOf(name) !== -1; }
 function isAnyAdmin(name) { return isSuperAdmin(name) || isRedeemOnlyAdmin(name); }
+function isOfficeStaff(name) { return OFFICE_STAFF.indexOf(name) !== -1; }
+function canUseBulk(name) { return isOfficeStaff(name) || isSuperAdmin(name); }
+function currentTeacher() { return document.getElementById('teacherName').value; }
 
 function updateAdminUI(teacherName) {
     var modeGroup = document.getElementById('actionModeGroup');
@@ -1025,11 +1215,18 @@ function updateAdminUI(teacherName) {
         badge.classList.add('visible');
         badge.textContent = '\uD83C\uDF81 REDEEM ADMIN \u2014 Redemption Only';
         setActionMode('DEDUCT');
+    } else if (isOfficeStaff(teacherName)) {
+        modeGroup.classList.remove('visible');
+        badge.classList.add('visible');
+        badge.textContent = '\uD83C\uDFE2 OFFICE STAFF \u2014 Add Stars only \u00b7 Bulk Input enabled';
+        setActionMode('ADD');
     } else {
         modeGroup.classList.remove('visible');
         badge.classList.remove('visible');
         setActionMode('ADD');
     }
+    updateBulkVisibility();
+    renderStarList();
 }
 
 /* ── Searchable Teacher dropdown ── */
@@ -1041,6 +1238,12 @@ function getInitials(name) {
 function openTeacherDropdown() {
     filterTeachers();
     document.getElementById('teacherDropdown').classList.add('open');
+}
+
+function teacherRank(t) {
+    if (isRedeemOnlyAdmin(t)) return 2;
+    if (isOfficeStaff(t)) return 1;
+    return 0;
 }
 
 function filterTeachers() {
@@ -1058,10 +1261,8 @@ function filterTeachers() {
     });
 
     filtered.sort(function(a, b) {
-        var aIsAdmin = REDEEM_ONLY_ADMINS.indexOf(a) !== -1;
-        var bIsAdmin = REDEEM_ONLY_ADMINS.indexOf(b) !== -1;
-        if (aIsAdmin && !bIsAdmin) return 1;
-        if (!aIsAdmin && bIsAdmin) return -1;
+        var ra = teacherRank(a), rb = teacherRank(b);
+        if (ra !== rb) return ra - rb;
         return a.localeCompare(b);
     });
 
@@ -1087,15 +1288,17 @@ function selectTeacher(teacher) {
     document.getElementById('teacherName').value = teacher;
     document.getElementById('teacherDropdown').classList.remove('open');
     updateAdminUI(teacher);
-    scheduleVerify();        /* re-check the passcode for the newly chosen teacher */
-    loadTodayUsage(teacher); /* NEW: load today's record for the daily limit */
+    scheduleVerify();
+    loadTodayUsage(teacher);
 }
 
 /* ══════════════════════════════════════════════════════════════
  *  Targets (whole classes + individual students) & stars per target
  * ────────────────────────────────────────────────────────────── */
-/* NEW: students max STUDENT_MAX_STARS, whole classes max MAX_STARS */
-function getMaxStars(t) { return isClassTarget(t) ? MAX_STARS : STUDENT_MAX_STARS; }
+function getMaxStars(t) {
+    if (isClassTarget(t)) return MAX_STARS;
+    return isOfficeStaff(currentTeacher()) ? OFFICE_STUDENT_MAX_STARS : STUDENT_MAX_STARS;
+}
 
 function clampStars(n, max) {
     n = parseInt(n, 10);
@@ -1107,7 +1310,6 @@ function getStars(t) { return clampStars(targetStars[t] || getDefaultStars(), ge
 
 function getCurrentTargets() { return selectedClasses.concat(groupStudents); }
 
-/* Adds a class or student. Returns true if it was new. */
 function addTarget(t) {
     var list = isClassTarget(t) ? selectedClasses : groupStudents;
     if (list.indexOf(t) !== -1) return false;
@@ -1122,6 +1324,8 @@ function removeTarget(t) {
     else groupStudents = groupStudents.filter(function(x) { return x !== t; });
     delete carts[t];
     delete targetStars[t];
+    delete assignments[t];
+    delete assignOpen[t];
     renderTargets();
     hideBalanceError();
 }
@@ -1136,12 +1340,12 @@ function setAllStars(n) {
     renderStarList();
 }
 
-/* Re-draw everything that depends on the target list */
 function renderTargets() {
     document.getElementById('classNames').value = selectedClasses.join(',');
     renderStarList();
     renderPickGrid();
     updateDailyUsageBox();
+    updateBulkPreview();
     if (isDeductMode()) renderBoard();
 }
 
@@ -1149,11 +1353,17 @@ function renderStarList() {
     var list = document.getElementById('starList');
     var totalBox = document.getElementById('starListTotal');
     var targets = getCurrentTargets();
+    var teacher = currentTeacher();
     list.innerHTML = '';
     document.getElementById('starListCount').textContent = targets.length ? '(' + targets.length + ')' : '';
-    document.getElementById('slRule').textContent =
-        '\u2139\uFE0F Individual students: max ' + STUDENT_MAX_STARS + ' \u2b50 each time \u00b7 Suggested daily limit: ' +
-        DAILY_STUDENT_LIMIT + ' students & ' + DAILY_CLASS_LIMIT + ' class award per teacher';
+    if (isOfficeStaff(teacher)) {
+        document.getElementById('slRule').textContent =
+            '\u2139\uFE0F Office staff: max ' + OFFICE_STUDENT_MAX_STARS + ' \u2b50 per student each time \u00b7 no daily limit \u00b7 big lists are sent in parts of ' + SUBMIT_CHUNK_SIZE;
+    } else {
+        document.getElementById('slRule').textContent =
+            '\u2139\uFE0F Individual students: max ' + STUDENT_MAX_STARS + ' \u2b50 each time \u00b7 Suggested daily limit: ' +
+            DAILY_STUDENT_LIMIT + ' students & ' + DAILY_CLASS_LIMIT + ' class award per teacher';
+    }
 
     if (targets.length === 0) {
         list.innerHTML = '<div class="sl-empty">No classes or students yet.<br>Pick a class or tap students above &mdash; each one can get a different number of stars.</div>';
@@ -1163,6 +1373,7 @@ function renderStarList() {
     }
 
     var totalStudents = 0, totalStars = 0;
+    var frag = document.createDocumentFragment();
     targets.forEach(function(t) {
         var isCls = isClassTarget(t);
         var parts = splitTarget(t);
@@ -1198,8 +1409,9 @@ function renderStarList() {
         rm.addEventListener('click', function() { removeTarget(t); });
 
         row.appendChild(info); row.appendChild(q); row.appendChild(rm);
-        list.appendChild(row);
+        frag.appendChild(row);
     });
+    list.appendChild(frag);
 
     totalBox.style.display = 'block';
     totalBox.textContent = 'Total: ' + totalStars + ' \u2b50 to ' + totalStudents + ' student(s)';
@@ -1277,6 +1489,227 @@ function pickNone() {
 }
 
 /* ══════════════════════════════════════════════════════════════
+ *  NEW: BULK INPUT (Office staff & Super admin)
+ * ────────────────────────────────────────────────────────────── */
+var CN_FORM = { '\u4E00': 1, '\u4E8C': 2, '\u4E09': 3, '\u56DB': 4, '\u4E94': 5, '\u516D': 6 };
+
+function buildStudentIndex() {
+    STUDENT_BY_CODE = {};
+    Object.keys(CLASS_STUDENTS).forEach(function(cls) {
+        CLASS_STUDENTS[cls].forEach(function(n) {
+            STUDENT_BY_CODE[n.split(' ')[0].toUpperCase()] = n;
+        });
+    });
+}
+
+function pad2(n) { n = parseInt(n, 10); return (n < 10 ? '0' : '') + n; }
+
+function toHalfWidth(s) {
+    return s.replace(/[\uFF01-\uFF5E]/g, function(ch) {
+        return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
+    }).replace(/\u3000/g, ' ');
+}
+
+/* Reads text like "ALL", "S1", "1A", "1A-1D", "1A05", "1A01-1A10", "2B 3 7 15" */
+function parseBulkText(text) {
+    var out = { students: [], notFound: [], unknown: [] };
+    var seen = {};
+    function addStu(name) { if (!seen[name]) { seen[name] = true; out.students.push(name); } }
+    function addClass(cls) { (CLASS_STUDENTS[cls] || []).forEach(addStu); }
+    function addForm(f) { ALL_CLASSES.forEach(function(c) { if (c.charAt(0) === String(f)) addClass(c); }); }
+    function addCode(cls, num) {
+        var code = cls + pad2(num);
+        if (STUDENT_BY_CODE[code]) addStu(STUDENT_BY_CODE[code]);
+        else if (out.notFound.indexOf(code) === -1) out.notFound.push(code);
+    }
+    function addRange(cls, a, b, tok) {
+        a = parseInt(a, 10); b = parseInt(b, 10);
+        if (a > b) { var tmp = a; a = b; b = tmp; }
+        if (b - a > 60) { out.unknown.push(tok); return; }
+        var any = false;
+        for (var i = a; i <= b; i++) {
+            var code = cls + pad2(i);
+            if (STUDENT_BY_CODE[code]) { addStu(STUDENT_BY_CODE[code]); any = true; }
+        }
+        if (!any) out.notFound.push(cls + pad2(a) + '-' + pad2(b));
+    }
+
+    var s = toHalfWidth(text || '').toUpperCase()
+        .replace(/\s*[-~\u2013\u2014\u301C\u81F3\u5230]\s*/g, '-');
+    var tokens = s.split(/[\s,;:\/|()\[\]\u3001\u3002]+/).filter(function(x) { return x; });
+
+    var ctx = null, pending = null;
+    function flush() { if (pending) { addClass(pending); pending = null; } }
+
+    tokens.forEach(function(tok) {
+        var m, c;
+        if ((m = tok.match(/^(\d{1,2})$/))) {
+            c = pending || ctx;
+            if (c) { ctx = c; pending = null; addCode(c, m[1]); } else out.unknown.push(tok);
+            return;
+        }
+        if ((m = tok.match(/^(\d{1,2})-(\d{1,2})$/))) {
+            c = pending || ctx;
+            if (c) { ctx = c; pending = null; addRange(c, m[1], m[2], tok); } else out.unknown.push(tok);
+            return;
+        }
+        flush();
+        if (/^(ALL|WHOLE|SCHOOL|WHOLESCHOOL|\u5168\u6821)$/.test(tok)) { ALL_CLASSES.forEach(addClass); ctx = null; return; }
+        if ((m = tok.match(/^(?:S|F|FORM|SEC)([1-6])$/))) { addForm(m[1]); ctx = null; return; }
+        if ((m = tok.match(/^\u4E2D([\u4E00\u4E8C\u4E09\u56DB\u4E94\u516D])$/))) { addForm(CN_FORM[m[1]]); ctx = null; return; }
+        if ((m = tok.match(/^([1-6])([A-D])-([1-6])?([A-D])$/))) {
+            if (m[3] && m[3] !== m[1]) { out.unknown.push(tok); return; }
+            var a = m[2].charCodeAt(0), b = m[4].charCodeAt(0);
+            if (a > b) { var t2 = a; a = b; b = t2; }
+            for (var i = a; i <= b; i++) addClass(m[1] + String.fromCharCode(i));
+            ctx = null;
+            return;
+        }
+        if ((m = tok.match(/^([1-6][A-D])$/))) { pending = m[1]; ctx = m[1]; return; }
+        if ((m = tok.match(/^([1-6][A-D])(\d{1,2})$/))) { ctx = m[1]; addCode(m[1], m[2]); return; }
+        if ((m = tok.match(/^([1-6][A-D])(\d{1,2})-([1-6][A-D])?(\d{1,2})$/))) {
+            if (m[3] && m[3] !== m[1]) { out.unknown.push(tok); return; }
+            ctx = m[1];
+            addRange(m[1], m[2], m[4], tok);
+            return;
+        }
+        if (/\d/.test(tok)) out.unknown.push(tok);
+        /* words without numbers (e.g. pasted names) are ignored */
+    });
+    flush();
+    return out;
+}
+
+function updateBulkVisibility() {
+    var box = document.getElementById('bulkSection');
+    if (!box) return;
+    var show = canUseBulk(currentTeacher()) && !isDeductMode();
+    box.classList.toggle('visible', show);
+    if (show) updateBulkPreview();
+}
+
+function bulkInsert(token) {
+    var ta = document.getElementById('bulkAdd');
+    var v = ta.value.trim();
+    ta.value = (v ? v + ' ' : '') + token;
+    updateBulkPreview();
+}
+
+function shortCodes(list, max) {
+    var codes = list.map(function(n) { return n.split(' ')[0]; });
+    if (codes.length > max) return codes.slice(0, max).join(', ') + ' \u2026 (+' + (codes.length - max) + ')';
+    return codes.join(', ');
+}
+
+function updateBulkPreview() {
+    var box = document.getElementById('bulkPreview');
+    if (!box || !document.getElementById('bulkSection').classList.contains('visible')) return;
+    var addT = document.getElementById('bulkAdd').value;
+    var exT = document.getElementById('bulkExcept').value;
+
+    if (!addT.trim() && !exT.trim()) {
+        box.innerHTML = '\uD83D\uDCCB Reward list now: <strong>' + groupStudents.length + '</strong> student(s)' +
+            (selectedClasses.length ? ' + <strong>' + selectedClasses.length + '</strong> whole class(es)' : '') +
+            '. Type in the boxes above to see a preview.';
+        return;
+    }
+
+    var a = parseBulkText(addT), e = parseBulkText(exT);
+    var exSet = {};
+    e.students.forEach(function(n) { exSet[n] = true; });
+    var finalList = a.students.filter(function(n) { return !exSet[n]; });
+    var inList = {};
+    groupStudents.forEach(function(n) { inList[n] = true; });
+    var already = finalList.filter(function(n) { return inList[n]; }).length;
+    var classes = {};
+    finalList.forEach(function(n) { classes[n.substring(0, 2)] = true; });
+    var removeNow = e.students.filter(function(n) { return inList[n]; }).length;
+
+    var html = [];
+    html.push('\u2795 Will add <strong>' + (finalList.length - already) + '</strong> student(s)' +
+        (already ? ' (' + already + ' already in the list)' : '') +
+        (finalList.length ? ' from <strong>' + Object.keys(classes).length + '</strong> class(es)' : ''));
+    if (e.students.length) {
+        html.push('\uD83D\uDEAB Except <strong>' + e.students.length + '</strong>: ' + escapeHTML(shortCodes(e.students, 25)) +
+            (removeNow ? ' &mdash; <strong>' + removeNow + '</strong> will be removed from the current list' : ''));
+    }
+    if (a.notFound.length || e.notFound.length) {
+        html.push('<span class="bad">\u2757 Not found (no such student): ' +
+            escapeHTML(a.notFound.concat(e.notFound).join(', ')) + '</span>');
+    }
+    if (a.unknown.length || e.unknown.length) {
+        html.push('<span class="bad">\u2753 Not understood: ' +
+            escapeHTML(a.unknown.concat(e.unknown).join(', ')) + '</span>');
+    }
+    box.innerHTML = html.join('<br>');
+}
+
+function applyBulk() {
+    var a = parseBulkText(document.getElementById('bulkAdd').value);
+    var e = parseBulkText(document.getElementById('bulkExcept').value);
+    if (a.students.length === 0 && e.students.length === 0) {
+        showToast('Please type some class numbers first.<br><small>e.g. 1A05, 2B 3 7, 3C01-3C10, S5 or ALL</small>', 'error');
+        return;
+    }
+    var exSet = {};
+    e.students.forEach(function(n) { exSet[n] = true; });
+
+    var added = 0;
+    a.students.forEach(function(n) { if (!exSet[n] && addTarget(n)) added++; });
+
+    var removed = 0;
+    groupStudents = groupStudents.filter(function(n) {
+        if (exSet[n]) { removed++; delete carts[n]; delete targetStars[n]; return false; }
+        return true;
+    });
+
+    var problems = a.notFound.concat(e.notFound);
+    var unknown = a.unknown.concat(e.unknown);
+    document.getElementById('bulkAdd').value = '';
+    document.getElementById('bulkExcept').value = '';
+    renderTargets();
+
+    var box = document.getElementById('bulkPreview');
+    var msg = '<span class="good">\u2705 Added <strong>' + added + '</strong> student(s)' +
+        (removed ? ', removed <strong>' + removed + '</strong>' : '') +
+        '. Reward list now has <strong>' + groupStudents.length + '</strong> student(s).</span>';
+    if (problems.length) msg += '<br><span class="bad">\u2757 Not found: ' + escapeHTML(problems.join(', ')) + '</span>';
+    if (unknown.length) msg += '<br><span class="bad">\u2753 Not understood: ' + escapeHTML(unknown.join(', ')) + '</span>';
+    msg += '<br>Check the Reward List below, then press <strong>Submit Stars</strong>.';
+    box.innerHTML = msg;
+
+    var sec = document.getElementById('starListSection');
+    if (sec && sec.scrollIntoView) setTimeout(function() { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
+}
+
+function removeBulkFromList() {
+    var a = parseBulkText(document.getElementById('bulkAdd').value);
+    var e = parseBulkText(document.getElementById('bulkExcept').value);
+    var rm = {};
+    a.students.concat(e.students).forEach(function(n) { rm[n] = true; });
+    if (Object.keys(rm).length === 0) {
+        showToast('Type the students to remove in one of the boxes first.', 'error');
+        return;
+    }
+    var removed = 0;
+    groupStudents = groupStudents.filter(function(n) {
+        if (rm[n]) { removed++; delete carts[n]; delete targetStars[n]; return false; }
+        return true;
+    });
+    document.getElementById('bulkAdd').value = '';
+    document.getElementById('bulkExcept').value = '';
+    renderTargets();
+    document.getElementById('bulkPreview').innerHTML = '<span class="good">\u2796 Removed <strong>' + removed +
+        '</strong> student(s). Reward list now has <strong>' + groupStudents.length + '</strong> student(s).</span>';
+}
+
+function clearBulkBoxes() {
+    document.getElementById('bulkAdd').value = '';
+    document.getElementById('bulkExcept').value = '';
+    updateBulkPreview();
+}
+
+/* ══════════════════════════════════════════════════════════════
  *  Per-target shopping carts (redemption)
  * ────────────────────────────────────────────────────────────── */
 function getCart(t) {
@@ -1300,9 +1733,124 @@ function splitTarget(t) {
     return { code: t.substring(0, i), name: t.substring(i + 1) };
 }
 
+/* ── NEW: who took what (class carts) ── */
+function getAssign(t) { if (!assignments[t]) assignments[t] = {}; return assignments[t]; }
+function assignedCount(t, key) {
+    var a = assignments[t];
+    if (!a) return 0;
+    var n = 0;
+    for (var s in a) if (a[s] === key) n++;
+    return n;
+}
+function assignedTotal(t) { return assignments[t] ? Object.keys(assignments[t]).length : 0; }
+
+/* Tap an item for a student: assign / switch / remove.
+ * Named students are part of the cart quantity. Unnamed quantity is used first. */
+function giveItem(t, s, key) {
+    var a = getAssign(t), c = getCart(t);
+    var old = a[s];
+    if (old === key) {
+        delete a[s];
+        c[key] = Math.max(0, c[key] - 1);
+        return;
+    }
+    if (old) {
+        delete a[s];
+        c[old] = Math.max(0, c[old] - 1);
+    }
+    var namedBefore = assignedCount(t, key);
+    a[s] = key;
+    if (c[key] <= namedBefore) c[key] = namedBefore + 1;
+}
+
+function assignStudentItem(t, s, key) {
+    giveItem(t, s, key);
+    hideBalanceError();
+    refreshCard(t);
+    updateBoardSummary();
+}
+
+function fillRestAssign(t, key) {
+    var a = getAssign(t);
+    (CLASS_STUDENTS[t] || []).forEach(function(s) { if (!a[s]) giveItem(t, s, key); });
+    hideBalanceError();
+    refreshCard(t);
+    updateBoardSummary();
+}
+
+function clearAssign(t) {
+    delete assignments[t];
+    refreshCard(t);
+    updateBoardSummary();
+}
+
+function takenByText(t) {
+    var a = assignments[t];
+    if (!a || Object.keys(a).length === 0) return '';
+    var parts = [];
+    ITEMS.forEach(function(it) {
+        var names = (CLASS_STUDENTS[t] || []).filter(function(s) { return a[s] === it.key; });
+        Object.keys(a).forEach(function(s) { if (a[s] === it.key && names.indexOf(s) === -1) names.push(s); });
+        if (names.length) parts.push(it.name + ' = ' + names.join(' / '));
+    });
+    return parts.length ? 'Taken by: ' + parts.join('; ') : '';
+}
+
+function renderAssignPanel(t) {
+    var r = cardRefs[t];
+    if (!r || !r.assignPanel) return;
+    var panel = r.assignPanel;
+    var oldList = panel.querySelector('.assign-list');
+    var keep = oldList ? oldList.scrollTop : 0;
+    panel.innerHTML = '';
+    var a = getAssign(t);
+
+    var tools = el('div', 'assign-tools');
+    tools.appendChild(el('span', '', 'Everyone not named \u2192'));
+    ITEMS.forEach(function(it) {
+        var b = el('button', 'as-btn', it.icon);
+        b.type = 'button';
+        b.title = 'Give "' + it.name + '" to every student who has no item yet';
+        b.addEventListener('click', function() { fillRestAssign(t, it.key); });
+        tools.appendChild(b);
+    });
+    var clr = el('button', 'link-btn', 'Clear names');
+    clr.type = 'button';
+    clr.title = 'Remove all names (quantities stay)';
+    clr.addEventListener('click', function() { clearAssign(t); });
+    tools.appendChild(clr);
+    panel.appendChild(tools);
+
+    panel.appendChild(el('div', 'assign-tip',
+        '\uD83C\uDF9F\uFE0F Lucky Draw (1\u2b50) \u00b7 \uD83C\uDF81 BBSS (2\u2b50) \u00b7 \uD83C\uDFEA Cash Coupon (3\u2b50). ' +
+        'Tip: tap \u201cEveryone not named \u2192 \uD83C\uDF9F\uFE0F\u201d first, then tap \uD83C\uDFEA for students who want a Cash Coupon instead. Tap the same icon again to remove.'));
+
+    var list = el('div', 'assign-list');
+    (CLASS_STUDENTS[t] || []).forEach(function(s) {
+        var p = splitTarget(s);
+        var row = el('div', 'as-row' + (a[s] ? ' has' : ''));
+        var nm = el('div', 'as-name');
+        nm.appendChild(document.createTextNode(p.code + ' '));
+        nm.appendChild(el('small', '', p.name));
+        nm.title = s;
+        row.appendChild(nm);
+        ITEMS.forEach(function(it) {
+            var b = el('button', 'as-btn' + (a[s] === it.key ? ' on' : ''), it.icon);
+            b.type = 'button';
+            b.title = it.name;
+            b.addEventListener('click', function() { assignStudentItem(t, s, it.key); });
+            row.appendChild(b);
+        });
+        list.appendChild(row);
+    });
+    panel.appendChild(list);
+    list.scrollTop = keep;
+}
+
 function changeCartQty(t, key, delta) {
     var c = getCart(t);
-    c[key] = Math.max(0, c[key] + delta);
+    var minQty = isClassTarget(t) ? assignedCount(t, key) : 0;
+    c[key] = Math.max(minQty, c[key] + delta);
     hideBalanceError();
     refreshCard(t);
     updateBoardSummary();
@@ -1310,6 +1858,7 @@ function changeCartQty(t, key, delta) {
 
 function resetCart(t) {
     carts[t] = { lucky: 0, bbss: 0, tuckshop: 0 };
+    delete assignments[t];
     refreshCard(t);
     updateBoardSummary();
 }
@@ -1317,13 +1866,16 @@ function resetCart(t) {
 function applyCartToAll(t) {
     var src = getCart(t);
     getCurrentTargets().forEach(function(x) {
+        if (x === t) return;
         carts[x] = { lucky: src.lucky, bbss: src.bbss, tuckshop: src.tuckshop };
+        delete assignments[x];
     });
     renderBoard();
 }
 
 function emptyAllCarts() {
     getCurrentTargets().forEach(function(t) { carts[t] = { lucky: 0, bbss: 0, tuckshop: 0 }; });
+    assignments = {};
     hideBalanceError();
     renderBoard();
 }
@@ -1333,6 +1885,8 @@ function removeAllTargets() {
     if (targets.length === 0) return;
     if (!confirm('Remove all ' + targets.length + ' class(es)/student(s)?')) return;
     targets.forEach(function(t) { delete carts[t]; delete targetStars[t]; });
+    assignments = {};
+    assignOpen = {};
     selectedClasses = [];
     groupStudents = [];
     renderTargets();
@@ -1365,13 +1919,14 @@ function buildCard(t) {
     head.appendChild(titles); head.appendChild(bal); head.appendChild(rm);
     root.appendChild(head);
 
-    var refs = { root: root, bal: bal, qty: {}, rows: {} };
+    var refs = { root: root, bal: bal, qty: {}, rows: {}, cost: {}, minus: {} };
 
     ITEMS.forEach(function(it) {
         var row = el('div', 'rc-item');
         var info = el('div', 'rc-info');
         info.appendChild(el('span', 'rc-name', it.icon + ' ' + it.name));
-        info.appendChild(el('span', 'rc-cost', it.cost + ' \u2b50 each'));
+        var cost = el('span', 'rc-cost', it.cost + ' \u2b50 each');
+        info.appendChild(cost);
         var q = el('div', 'cart-qty');
         var minus = el('button', 'qty-btn', '\u2212'); minus.type = 'button';
         minus.addEventListener('click', function() { changeCartQty(t, it.key, -1); });
@@ -1383,7 +1938,24 @@ function buildCard(t) {
         root.appendChild(row);
         refs.qty[it.key] = val;
         refs.rows[it.key] = row;
+        refs.cost[it.key] = cost;
+        refs.minus[it.key] = minus;
     });
+
+    /* NEW: Record who took what (whole-class carts only) */
+    if (isClassTarget(t)) {
+        var ab = el('button', 'assign-toggle');
+        ab.type = 'button';
+        ab.addEventListener('click', function() {
+            assignOpen[t] = !assignOpen[t];
+            refreshCard(t);
+        });
+        var ap = el('div', 'assign-panel');
+        root.appendChild(ab);
+        root.appendChild(ap);
+        refs.assignBtn = ab;
+        refs.assignPanel = ap;
+    }
 
     var foot = el('div', 'rcard-foot');
     refs.subtotal = el('span', 'rc-subtotal');
@@ -1410,12 +1982,28 @@ function refreshCard(t) {
     var c = getCart(t);
     var total = cartTotal(c);
     var bal = balanceCache[t];
+    var isCls = isClassTarget(t);
 
     ITEMS.forEach(function(it) {
+        var named = isCls ? assignedCount(t, it.key) : 0;
+        var unnamed = c[it.key] - named;
         r.qty[it.key].textContent = c[it.key];
         r.rows[it.key].classList.toggle('has-qty', c[it.key] > 0);
+        var costText = it.cost + ' \u2b50 each';
+        if (named > 0) costText += ' \u00b7 \uD83D\uDC64 ' + named + ' named' + (unnamed > 0 ? ' \u00b7 ' + unnamed + ' unnamed' : '');
+        r.cost[it.key].textContent = costText;
+        r.minus[it.key].disabled = c[it.key] <= named;
     });
     r.subtotal.textContent = 'Subtotal: ' + total + ' \u2b50';
+
+    if (r.assignBtn) {
+        var nTotal = assignedTotal(t);
+        var size = (CLASS_STUDENTS[t] || []).length;
+        r.assignBtn.textContent = '\uD83D\uDC65 Record who took what \u00b7 ' + nTotal + ' / ' + size + ' named ' + (assignOpen[t] ? '\u25B2' : '\u25BC');
+        r.assignBtn.classList.toggle('has-names', nTotal > 0);
+        r.assignPanel.classList.toggle('open', !!assignOpen[t]);
+        if (assignOpen[t]) renderAssignPanel(t);
+    }
 
     r.bal.className = 'bal-pill';
     r.root.classList.remove('ready', 'insufficient');
@@ -1513,6 +2101,336 @@ function showBalanceFetchStatus(show) {
     document.getElementById('boardFetchStatus').classList.toggle('visible', show);
 }
 
+/* ══════════════════════════════════════════════════════════════
+ *  NEW: NAMELIST (who took which item)
+ * ────────────────────────────────────────────────────────────── */
+var ITEM_NAME_RE = /Lucky Draw Token|BBSS Surprise|Tuck Shop Cash Coupon/;
+var nlState = { source: 'sheet', data: [], loading: false, error: '', note: '', date: 'all', item: 'tuckshop', cls: '', q: '', filtered: [] };
+
+function itemByKey(key) {
+    for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].key === key) return ITEMS[i];
+    return null;
+}
+function itemByName(name) {
+    for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].name === name) return ITEMS[i];
+    return null;
+}
+
+/* Turns one redemption record into namelist rows */
+function parseRedemptionRecord(ts, admin, target, reason) {
+    var out = [];
+    target = (target || '').replace(/"/g, '').trim();
+    reason = reason || '';
+    if (!target) return out;
+    var isCls = isClassTarget(target);
+    var date = parseTsDate(ts);
+    var named = { lucky: [], bbss: [], tuckshop: [] };
+
+    var ti = reason.indexOf('Taken by:');
+    if (ti !== -1) {
+        reason.substring(ti + 9).split(';').forEach(function(part) {
+            var eq = part.indexOf('=');
+            if (eq === -1) return;
+            var it = itemByName(part.substring(0, eq).trim());
+            if (!it) return;
+            part.substring(eq + 1).split(' / ').forEach(function(n) {
+                n = n.replace(/\|.*$/, '').trim();
+                if (n) named[it.key].push(n);
+            });
+        });
+    }
+
+    ITEMS.forEach(function(it) {
+        var m = reason.match(new RegExp(it.name + '\\s*[\\u00d7xX*]\\s*(\\d+)'));
+        var qty = m ? parseInt(m[1], 10) : 0;
+        if (isCls) {
+            named[it.key].forEach(function(n) {
+                var p = splitTarget(n);
+                out.push({ ts: ts, date: date, admin: admin, cls: p.code.substring(0, 2), code: p.code, name: p.name,
+                           item: it.key, qty: 1, named: true, via: 'Class ' + target + ' stars' });
+            });
+            var rest = qty - named[it.key].length;
+            if (rest > 0) {
+                out.push({ ts: ts, date: date, admin: admin, cls: target, code: '', name: '(not named)',
+                           item: it.key, qty: rest, named: false, via: 'Class ' + target + ' stars' });
+            }
+        } else if (qty > 0) {
+            var p2 = splitTarget(target);
+            out.push({ ts: ts, date: date, admin: admin, cls: p2.code.substring(0, 2), code: p2.code, name: p2.name,
+                       item: it.key, qty: qty, named: true, via: 'Own stars' });
+        }
+    });
+    return out;
+}
+
+async function loadNamelistFromSheet() {
+    var url = 'https://docs.google.com/spreadsheets/d/' + SPREADSHEET_ID +
+              '/gviz/tq?tqx=out:csv&sheet=Redemptions&_=' + Date.now();
+    var resp = await fetch(url, { cache: 'no-store' });
+    if (!resp.ok) throw new Error('Cannot read the Redemptions sheet');
+    var csv = await resp.text();
+    if (csv.trim().startsWith('<')) throw new Error('The Redemptions sheet is not readable');
+    var rows = [];
+    csv.split(/\r?\n/).slice(1).forEach(function(line) {
+        if (!line.trim()) return;
+        var row = parseCSVRow(line);
+        var parts = [];
+        for (var i = 2; i < row.length; i++) {
+            if (i === 3) continue;
+            if (ITEM_NAME_RE.test(row[i] || '')) parts.push(row[i]);
+        }
+        rows = rows.concat(parseRedemptionRecord(row[0] || '', (row[1] || '').replace(/"/g, ''), row[3] || '', parts.join(' | ')));
+    });
+    return rows;
+}
+
+function loadNamelistFromDevice() {
+    var arr = [];
+    try { arr = JSON.parse(localStorage.getItem(LOCAL_LOG_KEY) || '[]'); } catch (e) { arr = []; }
+    var rows = [];
+    arr.forEach(function(r) { rows = rows.concat(parseRedemptionRecord(r.ts, r.admin, r.target, r.reason)); });
+    return rows;
+}
+
+function saveLocalRedemptions(list) {
+    try {
+        var arr = JSON.parse(localStorage.getItem(LOCAL_LOG_KEY) || '[]');
+        arr = arr.concat(list);
+        if (arr.length > 5000) arr = arr.slice(arr.length - 5000);
+        localStorage.setItem(LOCAL_LOG_KEY, JSON.stringify(arr));
+    } catch (e) { console.log('Local log save error: ' + e.message); }
+}
+
+function openNamelist() {
+    var old = document.getElementById('nlOverlay');
+    if (old) old.remove();
+
+    var classOpts = '<option value="">All classes</option>' +
+        ALL_CLASSES.map(function(c) { return '<option value="' + c + '">' + c + '</option>'; }).join('');
+
+    var overlay = document.createElement('div');
+    overlay.className = 'toast-overlay';
+    overlay.id = 'nlOverlay';
+    overlay.innerHTML =
+        '<div class="nl-box">' +
+          '<div class="nl-head"><h3>\uD83D\uDCCB Redemption Namelist</h3>' +
+            '<button type="button" class="rcard-remove" id="nlClose" title="Close">\u00d7</button></div>' +
+          '<div class="nl-sub">Shows which students took each item. For whole-class redemptions, the names come from ' +
+            '\u201c\uD83D\uDC65 Record who took what\u201d. Rows in red = items redeemed by a class without a student name.</div>' +
+          '<div class="nl-filters">' +
+            '<select id="nlSource"><option value="sheet">Source: Google Sheet</option><option value="device">Source: This device (backup)</option></select>' +
+            '<select id="nlItem"><option value="tuckshop">\uD83C\uDFEA Tuck Shop Cash Coupon</option>' +
+              '<option value="lucky">\uD83C\uDF9F\uFE0F Lucky Draw Token</option><option value="bbss">\uD83C\uDF81 BBSS Surprise</option>' +
+              '<option value="">All items</option></select>' +
+            '<select id="nlDate"><option value="all">All dates</option><option value="today">Today</option>' +
+              '<option value="7">Last 7 days</option><option value="30">Last 30 days</option></select>' +
+            '<select id="nlClass">' + classOpts + '</select>' +
+            '<input type="text" id="nlSearch" placeholder="Search name / class no." autocomplete="off">' +
+          '</div>' +
+          '<div class="nl-summary" id="nlSummary">Loading\u2026</div>' +
+          '<div class="nl-table-wrap" id="nlTableWrap"><div class="nl-msg">\u23F3 Loading\u2026</div></div>' +
+          '<div class="nl-actions">' +
+            '<button type="button" class="board-btn" id="nlRefresh">\u21BB Refresh</button>' +
+            '<button type="button" class="board-btn" id="nlCopy">\u29C9 Copy</button>' +
+            '<button type="button" class="board-btn" id="nlCsv">\u2B07 Download CSV (Excel)</button>' +
+            '<button type="button" class="board-btn primary" id="nlPrint">\uD83D\uDDA8 Print</button>' +
+          '</div>' +
+        '</div>';
+    document.body.appendChild(overlay);
+
+    document.getElementById('nlSource').value = nlState.source;
+    document.getElementById('nlItem').value = nlState.item;
+    document.getElementById('nlDate').value = nlState.date;
+    document.getElementById('nlClass').value = nlState.cls;
+    document.getElementById('nlSearch').value = nlState.q;
+
+    overlay.addEventListener('click', function(e) { if (e.target === overlay) overlay.remove(); });
+    document.getElementById('nlClose').addEventListener('click', function() { overlay.remove(); });
+    document.getElementById('nlSource').addEventListener('change', function() { nlState.source = this.value; reloadNamelist(); });
+    document.getElementById('nlItem').addEventListener('change', function() { nlState.item = this.value; renderNamelist(); });
+    document.getElementById('nlDate').addEventListener('change', function() { nlState.date = this.value; renderNamelist(); });
+    document.getElementById('nlClass').addEventListener('change', function() { nlState.cls = this.value; renderNamelist(); });
+    document.getElementById('nlSearch').addEventListener('input', function() { nlState.q = this.value.trim().toLowerCase(); renderNamelist(); });
+    document.getElementById('nlRefresh').addEventListener('click', reloadNamelist);
+    document.getElementById('nlCopy').addEventListener('click', copyNamelist);
+    document.getElementById('nlCsv').addEventListener('click', downloadNamelistCSV);
+    document.getElementById('nlPrint').addEventListener('click', printNamelist);
+
+    reloadNamelist();
+}
+
+async function reloadNamelist() {
+    nlState.loading = true;
+    nlState.error = '';
+    nlState.note = '';
+    renderNamelist();
+    try {
+        if (nlState.source === 'device') {
+            nlState.data = loadNamelistFromDevice();
+        } else {
+            nlState.data = await loadNamelistFromSheet();
+            if (nlState.data.length === 0 && loadNamelistFromDevice().length > 0) {
+                nlState.note = 'No item records found in the Google Sheet. Try \u201cSource: This device (backup)\u201d.';
+            }
+        }
+    } catch (e) {
+        nlState.data = loadNamelistFromDevice();
+        nlState.note = '\u26A0\uFE0F ' + e.message + ' \u2014 showing the backup saved on this device instead.';
+    }
+    nlState.loading = false;
+    renderNamelist();
+}
+
+function filterNamelist() {
+    var s = nlState;
+    var today = getSchoolToday();
+    var tIdx = dayIndex(today.y, today.m, today.d);
+    var list = s.data.filter(function(e) {
+        if (s.item && e.item !== s.item) return false;
+        if (s.cls && e.cls !== s.cls) return false;
+        if (s.date !== 'all') {
+            if (!e.date) return false;
+            var di = dayIndex(e.date.y, e.date.m, e.date.d);
+            if (s.date === 'today' && di !== tIdx) return false;
+            if (s.date === '7' && (tIdx - di > 6 || di > tIdx)) return false;
+            if (s.date === '30' && (tIdx - di > 29 || di > tIdx)) return false;
+        }
+        if (s.q) {
+            var hay = (e.code + ' ' + e.name + ' ' + e.cls + ' ' + e.admin + ' ' + e.via).toLowerCase();
+            if (hay.indexOf(s.q) === -1) return false;
+        }
+        return true;
+    });
+    list.sort(function(a, b) {
+        if (a.cls !== b.cls) return a.cls < b.cls ? -1 : 1;
+        if (a.named !== b.named) return a.named ? -1 : 1;
+        if (a.code !== b.code) return a.code < b.code ? -1 : 1;
+        return a.ts < b.ts ? -1 : (a.ts > b.ts ? 1 : 0);
+    });
+    return list;
+}
+
+function namelistTableRows(list) {
+    return list.map(function(e, i) {
+        var it = itemByKey(e.item);
+        return [String(i + 1), e.cls, e.code, e.name, it ? it.name : e.item, String(e.qty), e.via, e.ts, e.admin];
+    });
+}
+var NL_HEADERS = ['No.', 'Class', 'Class No.', 'Student', 'Item', 'Qty', 'Paid with', 'Date / Time', 'Redeemed by'];
+
+function renderNamelist() {
+    var wrap = document.getElementById('nlTableWrap');
+    var sum = document.getElementById('nlSummary');
+    if (!wrap) return;
+    if (nlState.loading) {
+        wrap.innerHTML = '<div class="nl-msg">\u23F3 Loading records\u2026</div>';
+        sum.textContent = 'Loading\u2026';
+        return;
+    }
+    var list = filterNamelist();
+    nlState.filtered = list;
+
+    var qty = 0, students = {}, unnamed = 0;
+    list.forEach(function(e) {
+        qty += e.qty;
+        if (e.named) students[e.code] = true; else unnamed += e.qty;
+    });
+    var itemLabel = nlState.item ? itemByKey(nlState.item).name : 'items';
+    sum.innerHTML = '<strong>' + Object.keys(students).length + '</strong> student(s) \u00b7 Total <strong>' + qty + '</strong> ' + escapeHTML(itemLabel) +
+        (unnamed ? ' \u00b7 <span style="color:var(--red)">' + unnamed + ' without a student name</span>' : '') +
+        (nlState.note ? '<br>' + escapeHTML(nlState.note) : '');
+
+    if (list.length === 0) {
+        wrap.innerHTML = '<div class="nl-msg">No records match these filters.<br>Try \u201cAll dates\u201d, \u201cAll classes\u201d or \u201cAll items\u201d.</div>';
+        return;
+    }
+
+    var table = el('table', 'nl-table');
+    var thead = el('thead');
+    var htr = el('tr');
+    NL_HEADERS.forEach(function(h) { htr.appendChild(el('th', '', h)); });
+    thead.appendChild(htr);
+    table.appendChild(thead);
+    var tbody = el('tbody');
+    var rows = namelistTableRows(list);
+    rows.forEach(function(r, i) {
+        var tr = el('tr', list[i].named ? '' : 'unnamed');
+        r.forEach(function(cell) { tr.appendChild(el('td', '', cell)); });
+        tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    wrap.innerHTML = '';
+    wrap.appendChild(table);
+}
+
+function namelistTitle() {
+    var parts = [];
+    parts.push(nlState.item ? itemByKey(nlState.item).name : 'All items');
+    if (nlState.cls) parts.push(nlState.cls);
+    var dl = { all: 'All dates', today: 'Today', '7': 'Last 7 days', '30': 'Last 30 days' };
+    parts.push(dl[nlState.date] || '');
+    return 'Redemption Namelist \u2014 ' + parts.join(' \u00b7 ');
+}
+
+function copyNamelist() {
+    var rows = namelistTableRows(nlState.filtered || []);
+    if (rows.length === 0) { showToast('Nothing to copy.', 'error'); return; }
+    var text = [NL_HEADERS].concat(rows).map(function(r) { return r.join('\t'); }).join('\n');
+    function done() { showToast('\u2705 Copied ' + rows.length + ' row(s). You can paste into Excel / Google Sheets.', 'success'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function() { fallbackCopy(text); done(); });
+    } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+}
+
+function downloadNamelistCSV() {
+    var rows = namelistTableRows(nlState.filtered || []);
+    if (rows.length === 0) { showToast('Nothing to download.', 'error'); return; }
+    var csv = [NL_HEADERS].concat(rows).map(function(r) {
+        return r.map(function(c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
+    }).join('\r\n');
+    var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    var a = document.createElement('a');
+    var today = getSchoolToday();
+    a.href = URL.createObjectURL(blob);
+    a.download = 'namelist_' + (nlState.item || 'all') + '_' + today.y + '-' + pad2(today.m) + '-' + pad2(today.d) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function() { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+function printNamelist() {
+    var list = nlState.filtered || [];
+    var rows = namelistTableRows(list);
+    if (rows.length === 0) { showToast('Nothing to print.', 'error'); return; }
+    var w = window.open('', '_blank');
+    if (!w) { showToast('Please allow pop-ups to print the namelist.', 'error'); return; }
+    var head = NL_HEADERS.concat(['Received \u2713']).map(function(h) { return '<th>' + escapeHTML(h) + '</th>'; }).join('');
+    var body = rows.map(function(r, i) {
+        return '<tr' + (list[i].named ? '' : ' class="un"') + '>' +
+            r.map(function(c) { return '<td>' + escapeHTML(c) + '</td>'; }).join('') + '<td></td></tr>';
+    }).join('');
+    w.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>' + escapeHTML(namelistTitle()) + '</title>' +
+        '<style>body{font-family:"Segoe UI",Arial,sans-serif;padding:20px;color:#222}h2{margin:0 0 4px;font-size:18px}' +
+        'p{margin:0 0 12px;font-size:12px;color:#555}table{border-collapse:collapse;width:100%}' +
+        'th,td{border:1px solid #999;padding:5px 7px;font-size:12px;text-align:left}th{background:#eee}' +
+        'tr.un td{color:#a00;font-style:italic}td:last-child{width:70px}</style></head><body>' +
+        '<h2>' + escapeHTML(namelistTitle()) + '</h2><p>Printed: ' + escapeHTML(getSchoolNowString()) +
+        ' \u00b7 ' + rows.length + ' row(s)</p><table><thead><tr>' + head + '</tr></thead><tbody>' + body +
+        '</tbody></table></body></html>');
+    w.document.close();
+    w.focus();
+    setTimeout(function() { w.print(); }, 400);
+}
+
 /* ── Reason chips ── */
 function toggleReasonChip(el) {
     var reason = el.getAttribute('data-reason');
@@ -1588,10 +2506,10 @@ function setActionMode(mode) {
         if (targets.length > 0) fetchBalanceForTargets(targets);
     }
 
+    updateBulkVisibility();
     renderTargets();
 }
 
-/* Picking a class in the dropdown adds it immediately */
 function addClassTag() {
     var sel = document.getElementById('classSelect');
     var val = sel.value;
@@ -1606,9 +2524,8 @@ function addClassTag() {
 }
 
 function addAllClasses() {
-    var allClasses = ["1A","1B","1C","1D","2A","2B","2C","2D","3A","3B","3C","3D","4A","4B","4C","4D","5A","5B","5C","5D","6A","6B","6C","6D"];
     var newTargets = [];
-    allClasses.forEach(function(cls) {
+    ALL_CLASSES.forEach(function(cls) {
         if (addTarget(cls)) newTargets.push(cls);
     });
     renderTargets();
@@ -1628,7 +2545,7 @@ window.addEventListener('message', function(event) {
     if (pendingResolve) pendingResolve({ success: !!event.data.success, data: event.data });
 });
 
-function postToServer() {
+function postToServer(timeoutMs) {
     return new Promise(function(resolve) {
         var iframe = document.getElementById('hidden_iframe');
         var done = false;
@@ -1642,7 +2559,7 @@ function postToServer() {
             resolve(result);
         }
         pendingResolve = finish;
-        fallback = setTimeout(function() { finish({ success: true, assumed: true, data: {} }); }, 10000);
+        fallback = setTimeout(function() { finish({ success: true, assumed: true, data: {} }); }, timeoutMs || 10000);
         iframe.onload = function() {
             setTimeout(function() { finish({ success: true, assumed: true, data: {} }); }, 1500);
         };
@@ -1671,13 +2588,28 @@ function handleServerFailure(data, prefixNote) {
     }
 }
 
-/* Send batches one after another.
- * Each batch: { type: 'class'|'student', targets: [...], stars, cart, reason } */
+/* NEW: split big student batches into smaller requests */
+function chunkBatches(batches) {
+    var out = [];
+    batches.forEach(function(b) {
+        if (b.type === 'student' && b.targets.length > SUBMIT_CHUNK_SIZE) {
+            for (var i = 0; i < b.targets.length; i += SUBMIT_CHUNK_SIZE) {
+                out.push({ type: b.type, targets: b.targets.slice(i, i + SUBMIT_CHUNK_SIZE), stars: b.stars, cart: b.cart, reason: b.reason });
+            }
+        } else {
+            out.push(b);
+        }
+    });
+    return out;
+}
+
+/* Send batches one after another. */
 async function runBatches(batches, actionMode, submitBtn) {
     isSubmitting = true;
     submitBtn.disabled = true;
     var customNote = document.getElementById('reason').value;
     var done = [];
+    var doneBatches = [];
 
     for (var i = 0; i < batches.length; i++) {
         var b = batches[i];
@@ -1693,29 +2625,42 @@ async function runBatches(batches, actionMode, submitBtn) {
         document.getElementById('tuckShopCouponQtyField').value = b.cart.tuckshop;
         document.getElementById('reason').value = b.reason;
 
-        var pending = postToServer();
+        var est = b.type === 'class' ? b.targets.length * 32 : b.targets.length;
+        var timeout = Math.min(120000, 10000 + est * 300);
+
+        var pending = postToServer(timeout);
         document.getElementById('reason').value = customNote;
         var result = await pending;
 
         if (!result.success) {
             isSubmitting = false;
             submitBtn.disabled = false;
-            return { ok: false, done: done, data: result.data };
+            return { ok: false, done: done, doneBatches: doneBatches, data: result.data };
         }
         done = done.concat(b.targets);
+        doneBatches.push(b);
     }
 
     isSubmitting = false;
     submitBtn.disabled = false;
-    return { ok: true, done: done };
+    return { ok: true, done: done, doneBatches: doneBatches };
 }
 
-/* Remove targets that were already processed (prevents double stars / double redemption on retry) */
 function dropTargets(list) {
-    list.forEach(function(t) { delete carts[t]; delete balanceCache[t]; delete targetStars[t]; });
+    list.forEach(function(t) { delete carts[t]; delete balanceCache[t]; delete targetStars[t]; delete assignments[t]; delete assignOpen[t]; });
     selectedClasses = selectedClasses.filter(function(x) { return list.indexOf(x) === -1; });
     groupStudents = groupStudents.filter(function(x) { return list.indexOf(x) === -1; });
     renderTargets();
+}
+
+/* NEW: keep a backup of redemptions on this device (for the namelist) */
+function logRedemptionBatches(doneBatches, teacher) {
+    var ts = getSchoolNowString();
+    var list = [];
+    (doneBatches || []).forEach(function(b) {
+        b.targets.forEach(function(t) { list.push({ ts: ts, admin: teacher, target: t, reason: b.reason }); });
+    });
+    if (list.length) saveLocalRedemptions(list);
 }
 
 /* ── Form submission ── */
@@ -1773,20 +2718,48 @@ async function handleFormSubmit(event) {
         }
         return;
     }
-    /* Name or passcode changed while checking? Stop and let the user submit again. */
     if (document.getElementById('teacherName').value !== teacher || document.getElementById('passcode').value !== code) {
         scheduleVerify();
         return;
     }
 
-    /* ─────────── NEW: Daily limit warning (ADD mode only, teacher may still continue) ─────────── */
-    if (actionMode === 'ADD') {
+    /* ─────────── Daily limit warning (ADD mode, not for Office staff) ─────────── */
+    if (actionMode === 'ADD' && !isOfficeStaff(teacher)) {
         isSubmitting = true;
         var goAhead = await checkDailyLimits(teacher, submitBtn);
         isSubmitting = false;
         if (!goAhead) return;
         allTargets = getCurrentTargets();
         if (allTargets.length === 0) return;
+    }
+
+    /* ─────────── NEW: Big list confirmation (ADD mode) ─────────── */
+    if (actionMode === 'ADD' && (groupStudents.length >= BIG_LIST_CONFIRM || selectedClasses.length >= 4)) {
+        var forms = {};
+        groupStudents.forEach(function(s) { var f = 'S' + s.charAt(0); forms[f] = (forms[f] || 0) + 1; });
+        var formText = Object.keys(forms).sort().map(function(f) { return f + ': ' + forms[f]; }).join(' \u00b7 ');
+        var starTotal = 0;
+        allTargets.forEach(function(t) {
+            starTotal += getStars(t) * (isClassTarget(t) ? (CLASS_STUDENTS[t] || []).length : 1);
+        });
+        var nReq = chunkBatches((function() {
+            var g = {}, arr = [];
+            allTargets.forEach(function(t) {
+                var type = isClassTarget(t) ? 'class' : 'student';
+                var k = type + '|' + getStars(t);
+                if (g[k] === undefined) { g[k] = arr.length; arr.push({ type: type, targets: [] }); }
+                arr[g[k]].targets.push(t);
+            });
+            return arr;
+        })()).length;
+        var okBig = await showConfirmDialog(
+            '\uD83D\uDCE6 <strong>Big submission</strong><br><br>' +
+            (groupStudents.length ? 'Individual students: <strong>' + groupStudents.length + '</strong>' + (formText ? '<br><small>' + formText + '</small>' : '') + '<br>' : '') +
+            (selectedClasses.length ? 'Whole classes: <strong>' + selectedClasses.length + '</strong> (' + escapeHTML(selectedClasses.join(', ')) + ')<br>' : '') +
+            'Total stars: <strong>' + starTotal + ' \u2b50</strong><br><br>' +
+            'It will be sent in <strong>' + nReq + '</strong> part(s). Please keep this page open until you see \u201cSuccessfully\u201d.',
+            'Yes, submit', 'Go back');
+        if (!okBig) return;
     }
 
     var batches = [];
@@ -1798,7 +2771,7 @@ async function handleFormSubmit(event) {
         var starGroups = {};
         allTargets.forEach(function(t) {
             var type = isClassTarget(t) ? 'class' : 'student';
-            var s = getStars(t);   /* already capped: students max STUDENT_MAX_STARS */
+            var s = getStars(t);
             var key = type + '|' + s;
             if (starGroups[key] === undefined) {
                 starGroups[key] = batches.length;
@@ -1806,12 +2779,29 @@ async function handleFormSubmit(event) {
             }
             batches[starGroups[key]].targets.push(t);
         });
+        batches = chunkBatches(batches);
     } else {
         /* ─────────── REDEEM (one cart per target) ─────────── */
         var active = allTargets.filter(function(t) { return cartTotal(getCart(t)) > 0; });
         if (active.length === 0) {
             showToast('Please add at least one item to a cart.', 'error');
             return;
+        }
+
+        /* NEW: warn if class Cash Coupons have no student names */
+        var unnamedWarn = [];
+        active.forEach(function(t) {
+            if (!isClassTarget(t)) return;
+            var c = getCart(t);
+            var n = assignedCount(t, 'tuckshop');
+            if (c.tuckshop > n) unnamedWarn.push('\u2022 <strong>' + t + '</strong>: ' + (c.tuckshop - n) + ' Cash Coupon(s) without a student name');
+        });
+        if (unnamedWarn.length) {
+            var okNames = await showConfirmDialog(
+                '\u26A0\uFE0F <strong>Cash Coupon names missing</strong><br><br>' + unnamedWarn.join('<br>') +
+                '<br><br>These coupons will show as \u201c(not named)\u201d in the namelist. Tap \u201c\uD83D\uDC65 Record who took what\u201d on the class card to add the names.',
+                'Redeem anyway', 'Go back');
+            if (!okNames) return;
         }
 
         submitBtn.disabled = true;
@@ -1852,17 +2842,21 @@ async function handleFormSubmit(event) {
         active.forEach(function(t) {
             var c = getCart(t);
             var type = isClassTarget(t) ? 'class' : 'student';
-            var key = type + '|' + c.lucky + '|' + c.bbss + '|' + c.tuckshop;
+            var tb = type === 'class' ? takenByText(t) : '';
+            var key = type + '|' + c.lucky + '|' + c.bbss + '|' + c.tuckshop + (tb ? '|' + t : '');
             if (groupIndex[key] === undefined) {
                 groupIndex[key] = batches.length;
                 var copy = { lucky: c.lucky, bbss: c.bbss, tuckshop: c.tuckshop };
-                batches.push({ type: type, targets: [], stars: cartTotal(copy), cart: copy, reason: cartReason(copy) });
+                batches.push({ type: type, targets: [], stars: cartTotal(copy), cart: copy,
+                               reason: cartReason(copy) + (tb ? ' | ' + tb : '') });
             }
             batches[groupIndex[key]].targets.push(t);
         });
     }
 
     var outcome = await runBatches(batches, actionMode, submitBtn);
+
+    if (actionMode === 'DEDUCT') logRedemptionBatches(outcome.doneBatches, teacher);
 
     if (!outcome.ok) {
         var note = '';
@@ -1891,10 +2885,11 @@ async function handleFormSubmit(event) {
 
 /* ── Init ── */
 window.addEventListener('DOMContentLoaded', function() {
+    buildStudentIndex();
+
     var passInput = document.getElementById('passcode');
     passInput.value = '';
 
-    /* Digits only, max 6, check with server once 6 digits are typed */
     passInput.addEventListener('input', function() {
         var clean = this.value.replace(/\D/g, '').slice(0, 6);
         if (clean !== this.value) this.value = clean;
@@ -1911,6 +2906,7 @@ window.addEventListener('DOMContentLoaded', function() {
 
     renderTargets();
     renderBoard();
+    updateBulkVisibility();
 
     document.addEventListener('click', function(e) {
         var wrap = document.getElementById('teacherWrap');
